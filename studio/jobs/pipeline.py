@@ -4,7 +4,8 @@ from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
 from studio.core import ErrorCode, StudioError, Task, Kind, EditorialResult, ThumbnailResult
-from studio.editorial import generate
+from studio.editorial import generate, summarize
+from studio.llm import Overview
 from studio.library import ThumbnailWriter
 from studio.media import probe
 from studio.media.runner import check_cancel
@@ -42,6 +43,24 @@ class Pipeline:
         with self.catalog.open_file(uid) as f:
             return f.read(20_000_001)
 
+    def _overview(self, model, transcript, model_id, tmp, cancel):
+        # Indipendente da refresh e dalla sezione richiesta. Non include ID di sessione.
+        key = digest([1, self.settings.ollama_model, model_id,
+                      transcript.model_dump(exclude={"asset_id", "warnings"})])
+        target = self.cache.root / "results" / f"overview-{key}.json"
+        if target.is_file() and not target.is_symlink():
+            try:
+                ids = {s.id for s in transcript.segments}
+                return Overview.model_validate_json(target.read_bytes(), context={"ids": ids})
+            except (OSError, ValueError):
+                pass
+        overview = summarize(model, transcript)
+        check_cancel(cancel)
+        staged = Path(tmp) / "overview.json"
+        staged.write_text(overview.model_dump_json(), encoding="utf-8")
+        os.replace(staged, target)
+        return overview
+
     def run(self, req, job_id, stage, cancel):
         asset = self.source(req)
         stage("verifica")
@@ -57,7 +76,9 @@ class Pipeline:
             except StudioError:
                 if req.task == Task.EDITORIAL:
                     raise
-        key = digest([4, params, self.catalog.content_hash(asset.id, asset.version, cancel=cancel),
+        if req.task == Task.THUMBNAILS:
+            params.pop("part")
+        key = digest([5 if req.task == Task.EDITORIAL else 4, params, self.catalog.content_hash(asset.id, asset.version, cancel=cancel),
                       [sha256(r).hexdigest() for r in refs], self.settings.ollama_model, model_id,
                       str(weights), weights.stat().st_mtime_ns if weights.is_file() else None,
                       job_id if req.refresh else None])
@@ -78,8 +99,11 @@ class Pipeline:
                     check_cancel(cancel)
                     if not transcript.segments:
                         raise StudioError(ErrorCode.NO_SPEECH, "Nessun parlato attendibile.")
-                    stage("testi")
-                    result = EditorialResult(draft=generate(model, transcript, video.duration_ms))
+                    stage("riassunto")
+                    overview = self._overview(model, transcript, model_id, tmp, cancel)
+                    draft = generate(model, transcript, video.duration_ms, overview=overview,
+                                     part=req.part, stage=stage)
+                    result = EditorialResult(draft=draft)
                 else:
                     stage("miniature")
                     items = propose(self.catalog, video, job_id, title=req.selected_title or "",

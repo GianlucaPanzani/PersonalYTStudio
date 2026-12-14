@@ -58,3 +58,18 @@ def test_service_unreachable(tmp_path):
         with pytest.raises(StudioError, match="non raggiungibile") as err:
             model.check()
         assert err.value.retryable
+
+
+def test_editorial_http_contract(tmp_path):
+    from studio.core import Transcript
+    from studio.editorial import generate
+    calls = []
+    point = {"segment_id": "s1", "text": "Importiamo il CSV"}
+    results = [{"topic": "CSV", "goal": "Importare", "points": [point], "conclusion": ""},
+               {"titles": [point]}, {"summary": [point]}, {"chapters": []}]
+    speech = Transcript(asset_id="v", version="a", language="it", model="small",
+                        segments=[dict(id="s1", start_ms=0, end_ms=8000, text=point["text"])])
+    with client(tmp_path, results, calls) as model:
+        draft = generate(model, speech, 40000)
+    assert [c["format"]["title"] for c in calls] == ["Overview", "Titles", "Description", "Selection"]
+    assert draft.summary == "Importiamo il CSV." and draft.titles == [point["text"]]

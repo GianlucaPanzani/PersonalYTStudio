@@ -2,7 +2,7 @@ import pytest
 from studio.core import StudioError, Transcript
 from studio.editorial import generate, clipboard, intervals, timestamp, regenerate_titles
 from studio.editorial.chunking import chunks
-from studio.llm import Summary, Plan
+from studio.llm import Summary, Overview, Selection, Description, Titles
 
 
 def transcript(n=3, text="Importiamo il CSV"):
@@ -17,11 +17,16 @@ class Model:
         items = [dict(segment_id=i, text=f"Parte {i}") for i in ids]
         if schema == Summary:
             body = {"points": items[:1]}
+        elif schema == Overview:
+            body = dict(topic="Importare il CSV", goal="Leggere le righe",
+                        points=items[:5], conclusion="File caricato")
+        elif schema == Selection:
+            body = {"chapters": items[::-1]}
+        elif schema == Description:
+            body = {"summary": items[:1]}
         else:
             body = {"titles": [dict(segment_id=ids[0], text=t)
                                for t in ["CSV", "csv!", "a"*101, "CSV con Python e pandas"]]}
-            if schema == Plan:
-                body.update(summary=items[:1], chapters=items[::-1])
         return schema.model_validate(body, context={"ids": ids})
 
 
@@ -104,3 +109,30 @@ def test_clipboard_windows(sep):
     draft = generate(Model(), transcript(), 30000)
     draft.summary = f"Caffè{sep}L'ultima città"
     assert clipboard(draft, 30000).startswith("Caffè\nL'ultima città\n\n00:00 ")
+
+
+def test_separate_prompts_and_original_times():
+    calls = []
+
+    class Recording(Model):
+        def generate(self, schema, data, **kwargs):
+            calls.append((schema, data))
+            return super().generate(schema, data, **kwargs)
+
+    generate(Recording(), transcript(), 30000)
+    assert [s for s, _ in calls] == [Overview, Titles, Description, Selection]
+    for _, data in calls[1:3]:
+        assert data["topic"] == "Importare il CSV"
+        assert data["conclusion"] == "File caricato"
+    timeline = calls[-1][1]
+    assert timeline["topics"] == ["Parte s0", "Parte s1", "Parte s2"]
+    assert [s["start_ms"] for s in timeline["segments"]] == [200, 10200, 20200]
+
+
+def test_short_video_skips_chapter_prompt():
+    class Short(Model):
+        def generate(self, schema, data, **kwargs):
+            assert schema != Selection
+            return super().generate(schema, data, **kwargs)
+
+    assert not generate(Short(), transcript(1), 9000).chapters

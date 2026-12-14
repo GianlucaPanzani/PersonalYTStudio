@@ -37,3 +37,9 @@ Dalla versione 0.14, se ci sono da tre a trenta gruppi di segmenti separati da i
 Ripetere le prove di formatting.py e chapters.py con accenti, apostrofi e righe LF e CRLF. Confrontare titoli, riferimenti ai segmenti e tempi con gli stessi esempi della suite. Verificare in W06 che il testo incollato nel Blocco note conservi paragrafi e capitoli.
 
 **W05 · implementato.** La copia normalizza CRLF e LF prima di unire riepilogo e capitoli. Verificati accenti e apostrofi.
+
+## Sintesi e richieste separate
+
+Anche per una trascrizione breve, `summarize` ricava tema, obiettivo, passaggi con ID e conclusione. Per le trascrizioni lunghe riduce prima i singoli blocchi. La sintesi è interna. La descrizione pubblicabile resta in `draft.summary`.
+
+`generate` chiede separatamente titoli, descrizione e capitoli. Per i capitoli aggiunge fino a 30 estratti con tempi reali, privilegiando i passaggi della sintesi e le pause. Se la durata è ignota o inferiore a 30 secondi evita la richiesta dei capitoli. La coda conserva la sintesi in `results` per trascrizione, versione della sintesi e modello Ollama. Cambiando sezione o rigenerando la bozza può riutilizzarla. Svuotando la cache si elimina anche la sintesi.

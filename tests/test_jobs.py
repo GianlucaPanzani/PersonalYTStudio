@@ -85,7 +85,8 @@ def test_cache(env,monkeypatch):
         return SimpleNamespace(segments=[1])
     jobs.pipeline.speech = SimpleNamespace(transcribe=speech)
     monkeypatch.setattr("studio.jobs.pipeline.probe",lambda *a,**k: SimpleNamespace(duration_ms=30000))
-    monkeypatch.setattr("studio.jobs.pipeline.generate",lambda *a: result())
+    monkeypatch.setattr(jobs.pipeline, "_overview", lambda *a: None)
+    monkeypatch.setattr("studio.jobs.pipeline.generate",lambda *a, **kw: result())
     for _ in range(2):
         job=finish(jobs,jobs.submit(req).id)
         assert job.state=="succeeded",job.error
@@ -136,3 +137,44 @@ def test_cache_junction(tmp_path):
             action()
         assert err.value.code == ErrorCode.ACCESS_DENIED
     assert (external / "keep").exists()
+
+
+def test_overview_reused_for_partial_jobs(env, monkeypatch):
+    from studio.core import Transcript
+    from studio.llm import Overview, Titles, Description, Selection
+
+    jobs, req, _ = env
+    calls = []
+    transcript = Transcript(asset_id=req.asset_id, version=req.version, language="it", model="small",
+                            segments=[dict(id="s1", start_ms=0, end_ms=8000, text="Guida video")])
+
+    def generate(schema, data, **kwargs):
+        calls.append(schema)
+        point = dict(segment_id="s1", text="Guida video")
+        output = {Overview: dict(topic="Video", goal="Guida", points=[point], conclusion=""),
+                  Titles: dict(titles=[point]), Description: dict(summary=[point]),
+                  Selection: dict(chapters=[])}
+        return schema.model_validate(output[schema], context={"ids": {"s1"}})
+
+    jobs.pipeline.model.generate = generate
+    jobs.pipeline.speech = SimpleNamespace(transcribe=lambda *a, **kw: transcript)
+    monkeypatch.setattr("studio.jobs.pipeline.probe", lambda *a, **kw: SimpleNamespace(duration_ms=60000))
+
+    def submit(part):
+        request = req.model_copy(update={"part": part, "refresh": True})
+        complete = finish(jobs, jobs.submit(request).id)
+        assert complete.state == "succeeded", complete.error
+        return complete.result.draft
+
+    submit(None)
+    assert calls == [Overview, Titles, Description, Selection]
+    calls.clear()
+    assert submit("description").summary == "Guida video."
+    assert submit("titles").titles == ["Guida video"]
+    submit("chapters")
+    assert calls == [Description, Titles, Selection]
+    transcript.segments[0].text = "Nuova registrazione"
+    submit("titles")
+    assert calls[-2:] == [Overview, Titles]
+    jobs.clear()
+    assert not list((jobs.pipeline.cache.root / "results").iterdir())

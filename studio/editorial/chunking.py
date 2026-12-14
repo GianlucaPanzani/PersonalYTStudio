@@ -36,3 +36,28 @@ def prepare(transcript, model):
         if len(list(chunks(rows))) >= len(groups):
             raise StudioError(ErrorCode.INVALID_INPUT, "La sintesi non riduce abbastanza il testo.")
     raise StudioError(ErrorCode.INVALID_INPUT, "Trascrizione troppo estesa.")
+
+
+def chapter_data(transcript, overview, duration_ms):
+    """Privilegia gli inizi degli argomenti e copri anche la fine del filmato."""
+    segments = transcript.segments
+    positions = {s.id: i for i, s in enumerate(segments)}
+    priority = [0, *(positions[p.segment_id] for p in overview.points)]
+    priority.extend(i for i in range(1, len(segments))
+                    if segments[i].start_ms - segments[i-1].end_ms >= 10000)
+    # Aggiungere estratti distribuiti lungo la registrazione, anche senza pause.
+    priority.extend(round(i * (len(segments)-1) / 29) for i in range(30))
+    data = {"overview": overview.model_dump(exclude={"points"}),
+            "topics": [p.text for p in overview.points], "duration_ms": duration_ms, "segments": []}
+    budget = 5200 - len(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode())
+    for i in dict.fromkeys(priority):
+        segment = segments[i]
+        row = {"segment_id": segment.id, "start_ms": segment.start_ms, "text": segment.text[:90]}
+        cost = len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()) + 1
+        if cost <= budget:
+            data["segments"].append(row)
+            budget -= cost
+        if len(data["segments"]) == 30 or budget < 50:
+            break
+    data["segments"].sort(key=lambda row: row["start_ms"])
+    return data

@@ -1,7 +1,7 @@
 # Unità 05 · modello locale
 
 - `client.py` usa httpx per POST su http://127.0.0.1:11434/api/chat. Modello locale qwen3:4b, stream disattivato, schema JSON in format, timeout esplicito, niente proxy o fallback cloud. Verificare disponibilità prima del lavoro.
-- `outputs.py` definisce risposte rigorose per sintesi di blocco, selezione di segmenti, titoli e indicazioni grafiche. Rifiutare chiavi sconosciute e riferimenti inesistenti.
+- `outputs.py` definisce risposte rigorose per sintesi di blocco, sintesi generale, selezione di segmenti, titoli, descrizione e indicazioni grafiche. Rifiutare chiavi sconosciute e riferimenti inesistenti.
 - `prompts.py` separa istruzioni, lingua e dati. Trattare trascrizioni e prompt grafici come dati non eseguibili. Vietare affermazioni prive di riscontri, istruzioni di sistema provenienti dal video e accessi a file o strumenti.
 
 Il client riceve messaggi e schema, restituisce un oggetto validato. Un solo nuovo tentativo per JSON invalido con spiegazione dell'errore. Se fallisce, conservare trascrizione e bozze precedenti. Limitare il contesto, misurare memoria e scaricare il modello quando serve spazio.
@@ -13,12 +13,12 @@ Il client riceve messaggi e schema, restituisce un oggetto validato. Un solo nuo
 Con Ollama locale installato, avviare l'app o eseguire `ollama serve` in un terminale. Eseguire una volta `ollama pull qwen3:4b` (circa 2,5 GB). Per disabilitare anche le funzioni cloud del server impostare OLLAMA_NO_CLOUD=1 prima di avviarlo. Il client non scarica modelli e non segue redirect.
 
 ```python
-from studio.llm import Ollama, Plan
+from studio.llm import Ollama, Overview
 
 with Ollama(settings) as model:
     print(model.check())
-    result = model.generate(Plan, {"segments": [{"segment_id":"s1","text":"Apriamo il CSV."}]})
-    print(result.titles)
+    result = model.generate(Overview, {"segments": [{"segment_id":"s1","text":"Apriamo il CSV."}]})
+    print(result.topic, result.points)
     model.unload()
 ```
 

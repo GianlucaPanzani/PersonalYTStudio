@@ -1,7 +1,7 @@
 """Contratti v1. Gli intervalli sono [inizio, fine) in millisecondi."""
 from enum import StrEnum
 from pathlib import PurePosixPath, PureWindowsPath
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
@@ -127,6 +127,13 @@ class JobRequest(Source):
     insert_reference: bool = False
     center: tuple[Annotated[float, Field(ge=0, le=1)], Annotated[float, Field(ge=0, le=1)]] = (.5, .5)
     refresh: bool = False
+    part: Literal["titles", "description", "chapters"] | None = None
+
+    @model_validator(mode="after")
+    def editorial_part(self) -> Self:
+        if self.part and self.task != Task.EDITORIAL:
+            raise ValueError("Selezione disponibile solo per i testi.")
+        return self
 
 
 class Candidate(Source):
