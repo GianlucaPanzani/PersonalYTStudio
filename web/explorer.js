@@ -2,7 +2,7 @@ import {$,api,node,button,picture,url,icon,toast} from './api.js'
 const groups=[
   ['Registrazioni',['Videos/Screen','Schermo','monitor'],['Videos/Face','Videocamera','video']],
   ['Risorse',['Videos/intro.mp4','Intro','play'],['Videos/outro.mp4','Outro','play'],['Music','Musica','audio'],['Images/Miniatures','Miniature','image']],
-  ['Archivio',['uploaded_videos','Video pubblicati','archive']]
+  ['Archivio',['Videos/Uploaded','Video pubblicati','archive']]
 ]
 export function explorer(select,active){
   let stack=[],entries=[],serial=0,roots=[]

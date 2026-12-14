@@ -18,6 +18,9 @@ def test_workspace(tmp_path, live_server):
     subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=960x540:r=3:d=3",
                     "-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",str(first)],check=True)
     shutil.copy(first,folder/"02 - Seconda parte.mp4")
+    uploaded = root / "Videos/Uploaded"
+    uploaded.mkdir()
+    shutil.copy(first, uploaded / "Pubblicato.mp4")
     with socket.socket() as sock:
         if sock.connect_ex(("127.0.0.1",8765))==0:
             pytest.skip("Porta in uso")
@@ -84,5 +87,9 @@ def test_workspace(tmp_path, live_server):
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 if os.getenv("YT_SCREEN"):
                     page.screenshot(path=os.environ["YT_SCREEN"]+str(width)+".png",full_page=True)
+            page.get_by_role("button", name="Video pubblicati").click()
+            expect(page.locator("#list .file")).to_have_count(1)
+            page.locator("#list .file").click()
+            expect(page.locator("#filename")).to_have_text("Pubblicato.mp4")
             assert not errors,errors
             browser.close()

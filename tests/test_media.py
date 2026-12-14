@@ -91,8 +91,8 @@ def test_control():
 
 
 def test_playlist(tmp_path):
-    root = tmp_path / "uploaded_videos"
-    root.mkdir()
+    root = tmp_path / "Videos/Uploaded"
+    root.mkdir(parents=True)
     (root / "fake.mp4").write_text("#EXTM3U\n#EXT-X-TARGETDURATION:10\n#EXTINF:10,\nhttp://invalid.local/x.ts\n")
     cat = Catalog(Settings(yt_root=tmp_path))
     with pytest.raises(StudioError):

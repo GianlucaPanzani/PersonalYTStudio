@@ -7,7 +7,7 @@ from pathlib import Path
 from studio.core import ErrorCode, StudioError
 
 OUTPUT = "Images/Miniatures"
-FOLDERS = ("uploaded_videos", "Videos/Screen", "Videos/Face", "Music", OUTPUT)
+FOLDERS = ("Videos/Uploaded", "Videos/Screen", "Videos/Face", "Music", OUTPUT)
 CLIPS = ("Videos/intro.mp4", "Videos/outro.mp4")
 ROOTS = FOLDERS + CLIPS
 if os.name == "nt":

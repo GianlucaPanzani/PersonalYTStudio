@@ -14,7 +14,7 @@ from studio.library.paths import directory
 @pytest.fixture
 def catalog(tmp_path):
     root = tmp_path / "YT"
-    for folder in ("Videos/Screen", "Videos/Face", "uploaded_videos", "Music"):
+    for folder in ("Videos/Screen", "Videos/Face", "Videos/Uploaded", "Music"):
         (root / folder).mkdir(parents=True)
     for folder in ("Screen", "Face"):
         (root / "Videos" / folder / "Caffè.01.mp4").write_bytes(b"sample")
@@ -217,3 +217,16 @@ def test_locked_destination(catalog):
         assert denied.value.code == ErrorCode.ACCESS_DENIED
         assert stream.read() == jpeg()
     assert len(list(target.parent.iterdir())) == 1
+
+
+def test_published_videos(catalog):
+    legacy = catalog.root / "uploaded_videos"
+    legacy.mkdir()
+    (legacy / "vecchio.mp4").touch()
+    (catalog.root / "Videos/Uploaded/Lezione.mp4").touch()
+    folder = find(catalog, "Videos/Uploaded")
+    assert [a.relative_path for a in catalog.list_children(folder.id)] == [
+        "Videos/Uploaded/Lezione.mp4"]
+    with pytest.raises(StudioError):
+        with directory(catalog.root, "uploaded_videos"):
+            pytest.fail()

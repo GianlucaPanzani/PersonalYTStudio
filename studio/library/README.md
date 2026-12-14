@@ -4,7 +4,7 @@ La radice YT è esterna al progetto. Il catalogo deve riconoscere queste voci an
 
 | Percorso relativo | Azione iniziale |
 | --- | --- |
-| uploaded_videos/ | Sfogliare i video già pubblicati e selezionarli |
+| Videos/Uploaded/ | Sfogliare i video già pubblicati e selezionarli |
 | Videos/Screen/ | Riprodurre registrazioni dello schermo |
 | Videos/Face/ | Riprodurre riprese della videocamera |
 | Videos/intro.mp4 e Videos/outro.mp4 | Controllare presenza e riprodurre separatamente |
