@@ -29,3 +29,9 @@ Gli intervalli sono triple di inizio e fine in ms e testo. Per modifiche manuali
 chunking.py conserva segmenti interi entro 4900 byte di JSON per blocco. Se un singolo segmento eccede il limite, o le sintesi non riducono la dimensione, si interrompe con un errore esplicito. generate.py segnala titoli mancanti e parole lunghe, sigle o numeri assenti dal parlato. Questo controllo lessicale può segnalare sinonimi e non verifica il significato. chapters.py accorpa intervalli brevi nel precedente e conserva solo gli inizi realmente ricavati dai segmenti. formatting.py usa solo i tempi iniziali per la copia. I risultati richiedono revisione.
 
 Dalla versione 0.14, se ci sono da tre a trenta gruppi di segmenti separati da intervalli di almeno dieci secondi, si integrano gli inizi mancanti con il testo dei segmenti. Un avviso invita a verificare le etichette derivate dalle pause. I tempi sono sempre soggetti alla durata minima e alla verifica prima della copia. Una pausa è soltanto un indizio di cambio di tema.
+
+## Windows · W05
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+Ripetere le prove di formatting.py e chapters.py con accenti, apostrofi e righe LF e CRLF. Confrontare titoli, riferimenti ai segmenti e tempi con gli stessi esempi della suite. Verificare in W06 che il testo incollato nel Blocco note conservi paragrafi e capitoli.

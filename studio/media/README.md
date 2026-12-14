@@ -27,3 +27,9 @@ frames = best_frames(catalog, video, samples=12, limit=3)
 Il WAV esiste solo dentro il blocco with. L'indice opzionale track_index è quello globale di ffprobe. I tempi delle tracce sono relativi al primo stream video senza copertina. Il WAV non include il ritardo iniziale. La fase 04 deve sommare offset_ms una volta sola. Per sorgenti senza durata usare frame_at con un tempo noto. Frame.time_ms è l'istante di ricerca richiesto, non il timestamp esatto del fotogramma decodificato. Le euristiche di nitidezza e somiglianza possono scartare schermate molto uniformi. Per scegliere manualmente usare frame_at(catalog, video, 0).image.
 
 Le operazioni accettano cancel come threading.Event. runner apre il descrittore tramite il catalogo, passa /dev/fd al processo e limita formati e protocolli. Non sono incluse playlist o risorse remote. Le prove usano clip sintetiche temporanee.
+
+## Windows · W04
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+In runner.py mantenere il passaggio del descrittore sui sistemi POSIX. Su Windows provare un ingresso che permetta la ricerca nel video e conservi l'identità verificata dal catalogo. Valutare una copia privata dal flusso aperto se necessaria, misurando spazio e durata. Evitare di riaprire un percorso non protetto. Mantenere i limiti su protocolli e formati. Provare ffprobe, ricerca verso la fine, audio ritardato e annullamento. Verificare che il video sia subito rinominabile.

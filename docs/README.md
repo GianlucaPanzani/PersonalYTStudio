@@ -20,3 +20,20 @@ Un solo processo server e un solo lavoro pesante per volta sul Mac da 16 GB. Le 
 ## Esempio di invalidazione
 
 Cambiare il testo della copertina rigenera solo le varianti. Cambiare il modello di trascrizione invalida trascrizione e testi derivati. Cambiare il video durante un lavoro rende il risultato obsoleto. Se due video hanno lo stesso nome base, mostrare il conflitto prima di sostituire la miniatura.
+
+## Integrazione Windows
+
+**Piano da implementare.** Per le prime prove si propone un PC Windows 11 x64 con CPython 3.12, PowerShell e raccolta locale NTFS. Verificare a parte altri volumi e condivisioni di rete prima di dichiararli compatibili. Conservare il percorso macOS e le prove Linux. Vedi [dipendenze](FATTIBILITA.md#dipendenze-per-windows) e [avanzamento](../STATO.md#windows).
+
+| Passo | Dopo | Intervento | Risultato verificabile |
+| --- | --- | --- | --- |
+| W01 | — | Preparare l'[ambiente](../scripts/README.md), completare il lock per Windows e separare le prove Bash | In un ambiente nuovo pip installa progetto e gruppo dev. `pip check` passa. Registrato il primo esito di pytest |
+| W02 | W01 | Adattare [configurazione](../studio/core/README.md) e [catalogo](../studio/library/README.md). Isolare le chiamate POSIX | La CLI si importa. Il catalogo legge un video con spazi e accenti e rifiuta i collegamenti esterni |
+| W03 | W02 | Adattare la [scrittura](../studio/library/README.md) e controllare la [cache](../studio/jobs/README.md) | Primo salvataggio, conflitto e sostituzione confermata funzionano. Un file occupato resta integro |
+| W04 | W03 | Adattare il passaggio dei file a [FFmpeg e ffprobe](../studio/media/README.md) | Durata, ricerca, fotogrammi e audio corretti su clip sintetica. Annullamento senza file bloccati |
+| W05 | W04 | Provare [Whisper](../studio/speech/README.md), [Ollama](../studio/llm/README.md), [testi](../studio/editorial/README.md) e [font](../studio/thumbnails/README.md) | Trascrizione italiana, bozza e tre varianti leggibili. Senza modelli restano disponibili testi manuali e miniature da fotogrammi |
+| W06 | W05 | Collegare [avvio](../studio/README.md), [API](../studio/api/README.md), coda e [pagina](../web/README.md) | Dal browser si cerca nel video, si copia la bozza e si salva il JPEG. Dopo il riavvio si recupera lo stato dei lavori |
+| W07 | W06 | Affiancare gli [script PowerShell](../scripts/README.md) a quelli Bash | Installazione e secondo avvio dalla cartella del progetto, senza Bash |
+| W08 | W07 | Eseguire i [test](../tests/README.md) e compilare il [rapporto](COLLAUDO.md#collaudo-windows) | Esiti distinti per sistema e per prove simulate, reali o mancanti. Pubblicare le istruzioni verificate nel README |
+
+Eseguire i test del modulo già durante ogni passo. Se una protezione del catalogo non è riproducibile, sospendere la funzione interessata e documentare il caso prima di proseguire.

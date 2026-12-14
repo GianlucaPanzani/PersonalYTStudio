@@ -36,3 +36,10 @@ Per entrare in una cartella usare `catalog.list_children(asset.id)`. Le sette vo
 Il futuro modulo grafico passerà i byte del JPEG a `ThumbnailWriter(catalog).save(video, jpeg)`. Il risultato è un Asset. Se la cartella manca, chiedere conferma prima di ripetere con `create_dirs=True`. Su TARGET_EXISTS mostrare l'anteprima tramite details["target_id"]. Solo dopo conferma passare il valore di details["target_version"] come expected_target_version. Se la versione cambia, interrompere e aggiornare l'anteprima.
 
 La pubblicazione iniziale usa un hard link per evitare sovrascritture concorrenti. Serve un filesystem POSIX con supporto agli hard link, come APFS. Su volumi incompatibili il salvataggio fallisce senza sostituire file. La sostituzione è serializzata tra i thread del server singolo. Programmi esterni non partecipano al lock. Il controllo JPEG verifica decodifica, peso e limite di pixel. La risoluzione di esportazione e la qualità restano responsabilità della fase 07.
+
+## Windows · W02 e W03
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+1. In W02 isolare in paths.py le operazioni POSIX. In catalog.py adattare elenco, apertura binaria e controllo della versione. Su Windows verificare i componenti del percorso e l'identità del file aperto tramite handle. Rifiutare nomi riservati, flussi alternativi, link e giunzioni che aggirano la radice. Provare anche lo scambio di una directory tra controllo e apertura.
+2. In W03 adattare writer.py. Creare il temporaneo nella sola cartella `images/miniatures`, chiuderlo prima della pubblicazione e garantire la creazione atomica senza sovrascrittura. Ricontrollare versione del video e destinazione prima della sostituzione confermata. Provare accessi concorrenti, nomi che differiscono solo per maiuscole e file occupato. Verificare la pulizia dopo errore.

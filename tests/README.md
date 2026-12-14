@@ -49,7 +49,7 @@ Unità 10 · test_cli.py verifica doctor, radice assente, porta già occupata e 
 
 Unità 11 · test_browser.py avvia un server temporaneo e usa una clip H.264 generata da FFmpeg con libx264. Installare il gruppo dev e i browser con python -m playwright install chromium webkit. Eseguire separatamente YT_BROWSER=chromium python -m pytest -q tests/test_browser.py e YT_BROWSER=webkit python -m pytest -q tests/test_browser.py. YT_BROWSER_BIN permette di scegliere un eseguibile compatibile. Le prove non usano la raccolta personale.
 
-Unità 12 · test_scripts.py controlla sintassi Bash, scelta esplicita dei modelli e contenuto dello ZIP. Per il collaudo sul Mac seguire anche scripts/README.md.
+Unità 12 · test_scripts.py controlla sintassi Bash, scelta esplicita dei modelli e, solo su richiesta, contenuto dello ZIP temporaneo (`YT_TEST_PACKAGE=1`). Per il collaudo sul Mac seguire anche scripts/README.md.
 
 ## Unità 13 · collaudo ripetibile
 
@@ -63,3 +63,24 @@ python -m pytest -s -q tests/test_end_to_end.py
 ```
 
 Per ogni durata usare un video autorizzato diverso, con parlato e fotogrammi nitidi. La prova lavora su una copia temporanea, calcola l'impronta prima e dopo e salva la miniatura in una raccolta temporanea. Le proposte e i tempi vengono stampati nel terminale. Le chiamate di inferenza usano i modelli locali installati. La seconda richiesta verifica il riuso della cache. Se si conoscono in anticipo gli inizi in secondi, impostare per esempio YT_E2E_STARTS=0,60,120,180,240. La tolleranza è di due secondi. Omettere questa variabile per filmati di cui non si conoscono i tempi. Annotare sul Mac la memoria in Monitoraggio Attività, la durata della correzione manuale e l'usabilità durante l'elaborazione. Vedi [rapporto](../docs/COLLAUDO.md).
+
+## Windows · W01–W08
+
+[Piano di integrazione](../docs/README.md#integrazione-windows) · [esito W01](../docs/COLLAUDO.md#collaudo-windows).
+
+Da W01 test_scripts.py esegue le prove Bash solo su sistemi POSIX con Bash. La prova dello ZIP richiede una scelta esplicita. Per ogni passo eseguire i test del modulo e annotare i casi saltati. In test_library.py distinguere permessi per i link simbolici e prove con giunzioni NTFS. In test_cli.py controllare la chiusura del server anche su Windows.
+
+In W08 partire dalla cartella del progetto usata in W07. Dopo l'installazione del gruppo dev, eseguire da PowerShell le prove previste.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pytest -q -rs
+& $python -m playwright install chromium webkit
+$env:YT_BROWSER = "chromium"
+& $python -m pytest -q tests/test_browser.py
+$env:YT_BROWSER = "webkit"
+& $python -m pytest -q tests/test_browser.py
+Remove-Item Env:YT_BROWSER
+```
+
+Per le prove reali impostare con `$env:` le variabili delle prove Whisper e di fine percorso descritte sopra. Ripetere su campioni autorizzati da 5 e 30 minuti e senza voce. Registrare a parte le verifiche manuali su Edge e le regressioni su Linux e macOS.

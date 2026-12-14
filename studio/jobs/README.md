@@ -16,3 +16,9 @@ Costruire Jobs(Pipeline(settings, catalog, speech, model)) una sola volta per pr
 refresh=True genera una variante separata senza sovrascrivere i risultati precedenti. Il riuso dopo un riavvio richiede una nuova selezione del video e un nuovo invio con l'ID del catalogo corrente. Le chiavi usano versione, contenuto, opzioni e modelli. Una modifica ai parametri invalida la corrispondenza. Le miniature vengono renderizzate anche a piena risoluzione in cache per evitare di conservare i fotogrammi in memoria. Usare preview(id) e save(id, asset_id, version, create_dirs=False) per consultare ed esportare.
 
 La cache contiene riferimenti, testi, risultati JPEG e cronologia in chiaro. clear() elimina i dati applicativi di questa raccolta a coda ferma. Il database resta inizializzato. Nessun file YT viene rimosso. I riferimenti caricati restano nella cache fino alla pulizia. Gli ID del catalogo sono validi solo per la sessione corrente.
+
+## Windows · W03 e W06
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+In W03 verificare che cache.py rifiuti le giunzioni verso cartelle esterne. In W06 controllare in store.py e queue.py la chiusura delle connessioni SQLite e dei file temporanei. Interrompere un lavoro, riavviare e verificare `INTERRUPTED`. Ripetere la richiesta a cache calda e controllare che il cambio del video invalidi il risultato.

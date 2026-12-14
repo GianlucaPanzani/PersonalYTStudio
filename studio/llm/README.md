@@ -23,3 +23,9 @@ with Ollama(settings) as model:
 ```
 
 client.py controlla il modello in /api/tags e invia a /api/chat fino a 5200 byte di dati JSON per richiesta. Contesto 8192, risposta fino a 1800 token, temperatura 0,25 e think disattivato. Timeout di lettura 180 secondi. prompts.py distingue dati e istruzioni. outputs.py valida schema e ID. Una fonte esistente può comunque essere interpretata male. Rivedere sempre i contenuti. La chiusura del client libera la connessione. Il modello si scarica dalla memoria dopo due minuti oppure con unload().
+
+## Windows · W05
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+Verificare in client.py il servizio locale su `127.0.0.1:11434` anche quando Ollama è già avviato dall'app Windows. Evitare una seconda istanza. Con qwen3:4b già scaricato provare una risposta italiana conforme allo schema a rete scollegata. Distinguere servizio fermo e modello assente nella diagnosi.

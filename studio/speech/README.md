@@ -40,3 +40,9 @@ La cache privata in settings.cache_dir/speech contiene testo in chiaro e tempi. 
 Se segments è vuoto, mostrare warnings e non avviare la fase editoriale. Il controllo esclude silenzio, annotazioni musicali note e segmenti vuoti. Musica, rumori e parlato debole possono comunque generare errori. Non è un classificatore musicale. La prova in italiano ha usato una voce sintetica breve, resta da eseguire il collaudo con parlato naturale di cinque minuti su Mac.
 
 Dalla versione 0.14 il lettore separa le regioni di parlato quando rileva almeno quattro secondi interi di campioni digitali nulli. Mantiene l'offset di ciascuna regione. Il rumore ambientale o la musica non equivalgono a silenzio digitale. L'impronta del video viene interrotta se si annulla il lavoro.
+
+## Windows · W05
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+Verificare in whisper.py la chiamata a `whisper-cli.exe` con argomenti separati e percorsi con spazi. In service.py controllare la chiusura del WAV prima della lettura esterna e la pulizia dei temporanei dopo annullamento. Con small multilingue confrontare parola attesa, accenti e tempi su una registrazione italiana.

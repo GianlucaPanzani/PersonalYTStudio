@@ -4,9 +4,13 @@
 
 YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apri la cartella YT, riproduci una registrazione, prepara i testi e salva una copertina JPEG. La pubblicazione è manuale. I file e i modelli rimangono sul computer. Non sono necessarie chiavi API. Montaggio multitraccia e sincronizzazione delle riprese restano estensioni future.
 
+## Windows · integrazione prevista
+
+**W01 completato.** Su Windows 11 x64 il progetto e le dipendenze di sviluppo sono installati in `.venv` con Python 3.12.16. [Comandi PowerShell](scripts/README.md#w01) · [Esito dei test](docs/COLLAUDO.md#collaudo-windows). L’avvio resta bloccato all’importazione del catalogo fino a W02. La versione 0.14 usa ancora funzioni POSIX per aprire i video e salvare le miniature. I comandi di avvio qui sotto si riferiscono al Mac. Vedi [verifica delle dipendenze](docs/FATTIBILITA.md#dipendenze-per-windows), [piano in otto passi](docs/README.md#integrazione-windows) e [prossima consegna](STATO.md#windows).
+
 ## Primo avvio sul Mac
 
-Estrai lo ZIP in una cartella separata dai video. Nel Terminale entra in YTStudio, la cartella contenente questo README. Sostituisci "$HOME/Movies/YT" con la cartella YT esistente. Mantieni le virgolette se ci sono spazi.
+Tieni la cartella del progetto separata dai video. Nel Terminale entra in YTStudio, la cartella contenente questo README. Sostituisci "$HOME/Movies/YT" con la cartella YT esistente. Mantieni le virgolette se ci sono spazi.
 
 1. Controlla cosa è disponibile.
 

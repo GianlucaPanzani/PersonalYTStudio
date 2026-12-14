@@ -1,5 +1,25 @@
 # Collaudo YT Studio 0.14 · 14 dicembre 2026
 
+## Collaudo Windows
+
+[Piano Windows](README.md#integrazione-windows) · W01 completato.
+
+**14 dicembre 2026 · verifica preliminare.** Windows 11 x64, build 22631, progetto su NTFS. La [simulazione di pip](FATTIBILITA.md#dipendenze-per-windows) con Python 3.11.9 e destinazione 3.12 è riuscita. FFmpeg, ffprobe, whisper-cli e Ollama non risultano nel PATH della sessione. Nessuna installazione o prova dell'applicazione.
+
+| Prova da registrare | Evidenza richiesta | Stato |
+| --- | --- | --- |
+| W01 | [Installazione locale](../scripts/README.md#w01) e primo esito di pytest | Completato |
+| W02–W03 | Lettura protetta e conflitto JPEG | Da eseguire |
+| W04–W05 | Codec, modelli, durate, memoria e qualità su parlato italiano | Da eseguire |
+| W06–W07 | Browser, riavvio, prova offline e avvio da un percorso con spazi | Da eseguire |
+| W08 | Test superati, falliti e saltati per Windows, Linux e macOS. Hash degli originali prima e dopo | Da eseguire |
+
+**W01 · 14 dicembre 2026.** CPython 3.12.16 x64, pip 26.3.1, pytest 9.2.0 e Playwright 1.66.0. Installazione modificabile di ytstudio-local 0.14.0 riuscita. `pip check` non segnala dipendenze mancanti o incompatibili.
+
+`python -m studio --version` e la raccolta dei test si fermano in `studio/library/paths.py` alla riga 13. Windows non espone `os.O_DIRECTORY`. Sono coinvolti API, CLI, prova integrata, lavori, catalogo, media, trascrizione e miniature. Riprendere in W02.
+
+Con `--continue-on-collection-errors` risultano 44 test superati, 4 saltati (due Bash, browser e ZIP facoltativo), 8 errori di raccolta e un avviso di deprecazione del plugin AnyIO. Nessun archivio generato. Le prove seguenti riguardano il collaudo precedente.
+
 ## Cosa è stato provato
 
 Linux x86_64, Python 3.12.16, FFmpeg 7.1.6, whisper.cpp 1.8.5 con Small multilingue e Ollama 0.40.22 con Qwen3 4B Q4_K_M su CPU. I modelli erano presenti sul disco e l'inferenza era locale. I test operano su copie in cartelle temporanee. Nessun caricamento su YouTube.
@@ -29,6 +49,6 @@ In entrambi i casi sono passate le quattro prove integrate. I tempi riguardano s
 
 Restano da misurare sul MacBook Air la memoria di picco, i tempi con parlato naturale continuo e i minuti necessari per correggere titoli, descrizione e capitoli. Provare Safari e la copia negli appunti di sistema. Per ripetere il collaudo con copie di video propri seguire [la guida ai test](../tests/README.md). Lo ZIP esclude modelli, ambiente Python, cache e video di prova.
 
-## Suite sullo ZIP estratto
+## Prova storica della 0.14 sullo ZIP estratto
 
 124 test superati in 171,68 secondi su Linux. Resta da ripetere la prova manuale completa in Chromium con i modelli reali dopo un errore di Ollama durante le prove concorrenti.

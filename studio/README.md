@@ -18,3 +18,9 @@ Eseguire i comandi dalla [guida principale](../README.md). Le opzioni --cache-ba
 serve riserva la porta prima di aprire SQLite. Avvia un solo server su 127.0.0.1. La pagina iniziale mostra la postazione di lavoro. La diagnostica è disponibile in alto a destra. Per il token di sessione usare GET /api/v1/health come descritto nella [guida HTTP](api/README.md). Alla chiusura Ctrl+C annulla la coda, attende il worker e chiude le connessioni. Ollama è gestito separatamente.
 
 La diagnostica conferma la presenza degli eseguibili e dei pesi e la risposta di Ollama, senza inferenza. Il controllo save verifica i permessi di base. La compatibilità con gli hard link dipende dal volume. Per le funzioni mancanti consultare le guide dei relativi moduli.
+
+## Windows · W02 e W06
+
+[Piano di integrazione](../docs/README.md#integrazione-windows) · da eseguire.
+
+In W02 verificare `python -m studio --version` dopo aver isolato gli import POSIX. In W06 eseguire `doctor` e `serve` sulla stessa raccolta temporanea con spazi nel nome. Controllare in diagnostics.py la ricerca degli eseguibili e le indicazioni sui componenti mancanti. Verificare ascolto locale, arresto con Ctrl+C e riuso della porta 8765.

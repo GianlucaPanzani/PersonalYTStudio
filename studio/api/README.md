@@ -30,3 +30,9 @@ L'applicazione si costruisce con create_app(catalog, queue, health, lifespan=...
 - POST /jobs riceve asset_id, version e task (editorial o thumbnails). Opzionali language, selected_title, prompt, reference_ids, insert_reference, center (coppia di coordinate normalizzate), refresh. Leggere GET /jobs/{id} fino a succeeded, cancelled o failed. In caso di successo usare result.draft o result.candidates. Solo save scrive nella raccolta.
 - POST /draft/validate riceve draft e duration_ms e restituisce clipboard e intervals. DELETE /cache?confirm=true cancella risultati e riferimenti dopo conferma esplicita nella UI.
 - Gli errori JSON riportano code, message, retryable e details. Un intervallo non soddisfacibile restituisce 416 e Content-Range. Dopo un riavvio recuperare gli ID correnti della raccolta.
+
+## Windows · W06
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+In assets.py provare richieste Range valide e fuori limite, salto nel video e disconnessione del browser. Verificare il rilascio del file al termine della risposta. In thumbnails.py provare conflitto, conferma e destinazione occupata. Ispezionare il JSON per escludere percorsi locali e mantenere i codici dei contratti.

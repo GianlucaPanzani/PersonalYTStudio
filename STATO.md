@@ -1,12 +1,31 @@
 # Ripresa del progetto
 
-**Versione 0.14 · 13 unità implementate.** Risultati e verifiche residue in [COLLAUDO.md](docs/COLLAUDO.md). Per una nuova modifica partire da questo ZIP cumulativo.
+**Versione 0.14 · 13 unità implementate.** Risultati e verifiche residue in [COLLAUDO.md](docs/COLLAUDO.md). Lavorare direttamente sui file del progetto nel branch corrente.
+
+## Windows
+
+**14 dicembre 2026 · branch `win-integr-branch` · W01 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+
+**Prossimo passo · W02.** Riutilizzare `.venv\Scripts\python.exe` e seguire il [piano Windows](docs/README.md#integrazione-windows). Isolare le operazioni POSIX in `studio/library/paths.py`, adattare configurazione e lettura protetta. Riprovare la CLI e gli otto moduli bloccati in W01.
+
+| Passo | Oggetto | Stato |
+| --- | --- | --- |
+| W01 | Ambiente e dipendenze | Completato su Windows 11 x64 |
+| W02 | Percorsi e lettura protetta | Da fare |
+| W03 | Salvataggio JPEG | Da fare |
+| W04 | Video e audio | Da fare |
+| W05 | Modelli e grafica | Da fare |
+| W06 | Servizio e browser | Da fare |
+| W07 | Installazione e avvio PowerShell | Da fare |
+| W08 | Collaudo nativo e regressioni | Da fare |
+
+Per ogni consegna Windows completare un solo passo con le relative prove. Aggiornare la riga, le guide interessate e il [registro di collaudo](docs/COLLAUDO.md#collaudo-windows). Segnalare gli eventuali blocchi prima di modificare altri file o iniziare il passo successivo.
 
 ## Procedura per ogni consegna
 
-Aprire l'ultimo ZIP, leggere questo file, il README principale, [contratti](docs/CONTRATTI.md) e guida della singola unità. Implementare tutti i file previsti per quella cartella e i test relativi. Si possono aggiornare i collegamenti minimi nelle parti già completate. Non importare moduli futuri. Se una fase richiede più lavoro, fermarsi a una funzione verificabile e registrare il punto esatto. Non stimare la quota di 5 ore dai token del messaggio.
+Verificare il branch e leggere questo file, il README principale, [contratti](docs/CONTRATTI.md) e guida della singola unità. Implementare tutti i file previsti per quella cartella e i test relativi. Si possono aggiornare i collegamenti minimi nelle parti già completate. Non importare moduli futuri. Se una fase richiede più lavoro, fermarsi a una funzione verificabile e registrare il punto esatto. Non stimare la quota di 5 ore dai token del messaggio.
 
-Aggiornare questa tabella e il README con file, comandi effettivi, test eseguiti, prove mancanti e prossima azione. Consegnare lo ZIP cumulativo, comprendente le guide. Tenere separati stato del codice e verifica sul dispositivo. Nessun dato dell'utente nello ZIP.
+Aggiornare questa tabella e il README con file, comandi effettivi, test eseguiti, prove mancanti e prossima azione. Tenere separati stato del codice e verifica sul dispositivo. Creare uno ZIP solo su richiesta esplicita, fuori dal normale flusso di sviluppo.
 
 | Unità | Cartella | Prerequisiti | Risultato verificabile | Stato |
 | --- | --- | --- | --- | --- |
@@ -28,7 +47,7 @@ Per le fasi 04, 05 e 07 separare la prova tecnica dall'integrazione. Se manca l'
 
 ## Prompt per ripartire
 
-> Riprendi YT Studio dallo ZIP allegato. Leggi STATO.md e le guide indicate. Completa solo la prima unità da fare, con i suoi test. Aggiorna lo stato e restituisci lo ZIP cumulativo. Indica cosa funziona ora, quali prove restano e la prossima unità.
+> Riprendi YT Studio dal branch corrente. Leggi STATO.md e le guide indicate. Completa solo la prima unità da fare, con i suoi test. Aggiorna direttamente i file e lo stato del progetto. Indica cosa funziona ora, quali prove restano e la prossima unità.
 
 ## Registro da compilare
 
@@ -90,7 +109,7 @@ Unità 11. Implementati i file di web, incluso mark.svg, e la distribuzione degl
 
 Unità 12. Implementati check_macos.sh, setup.sh, models.sh, start.sh, requirements.lock e package.py. Aggiornati guida iniziale e test_scripts.py. Prova Linux su estrazione in un percorso con spazi. Installazione ripetuta due volte da pacchetti locali scaricati, pip check riuscito. Riuso di Whisper Small e Qwen3 4B con verifica degli identificativi, avvio da una directory esterna con radice relativa e spazi, diagnostica completa e arresto regolare. Scaricati separatamente i 19 pacchetti per CPython 3.12 macOS 14 arm64. La macchina di prova non è un Mac. Il download iniziale completo dei modelli tramite script e la ripresa di un trasferimento di rete interrotto rimangono da provare sul dispositivo.
 
-Per l'unità 13 eseguire le prove integrate previste in tests/README.md. Aggiornare FILES in scripts/package.py per ogni nuovo file da consegnare. I risultati precedenti su Chromium e WebKit non equivalgono a una verifica nativa su Chrome e Safari macOS.
+Per l'unità 13 eseguire le prove integrate previste in tests/README.md. I risultati precedenti su Chromium e WebKit non equivalgono a una verifica nativa su Chrome e Safari macOS.
 
 ### 0.14 · 14 dicembre 2026
 

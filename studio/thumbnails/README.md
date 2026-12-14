@@ -39,3 +39,9 @@ Per personalizzare ricreare Graphic con i campi modificati, quindi richiamare pr
 Passare references come lista di oggetti ottenuti con from_catalog(catalog, asset_immagine) o read_reference(byte_immagine). Il riferimento con il contrasto maggiore guida il colore automatico. Solo insert_reference=True usa la prima foto nel pannello B. A usa la sfumatura, B richiede due immagini, C usa un riquadro e, per scritte oltre tre parole, la parola più lunga. A e B usano il colore scelto per la scritta, C per lo sfondo. Un titolo troppo lungo può escludere una variante. Se ci sono pochi candidati scegliere fotogrammi manualmente con frame_at e passarli tramite frames.
 
 La classe Proposal conserva le immagini in memoria per il rendering finale. Il modulo jobs dovrà conservare solo i risultati necessari e rilasciarli dopo la scelta o l'annullamento. jpeg() rigenera la variante selezionata in 4K. Per sostituire un file esistente passare expected_target_version a save solo dopo conferma come descritto in [library](../library/README.md). Il ridimensionamento non recupera il dettaglio mancante.
+
+## Windows · W05
+
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+
+In render.py cercare un carattere grassetto disponibile nella cartella Fonts di Windows e provare anche il caso in cui manchi. Controllare le metriche sulle tre varianti con lettere accentate e titoli lunghi. Verificare leggibilità, margini e riapertura del JPEG dopo il salvataggio di W03.

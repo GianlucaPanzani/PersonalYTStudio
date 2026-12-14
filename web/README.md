@@ -32,3 +32,9 @@ In Miniature il titolo scelto è modificabile separatamente. Caricare fino a cin
 Le modifiche manuali rimangono nella pagina per ciascun video e versione. Copiarle prima di chiudere o ricaricare. Durante un lavoro è possibile selezionare un altro video. Tornando al primo si ritrovano stato e risultati. I riferimenti caricati e i risultati automatici restano nella cache locale fino alla pulizia. Il menu in alto consente di svuotarla con conferma.
 
 Gli asset statici sono inclusi nella distribuzione Python e serviti sotto /ui. mark.svg è il simbolo del progetto. I percorsi di sistema e le chiavi dei modelli non sono richiesti dal browser.
+
+## Windows · W06
+
+[Piano di integrazione](../docs/README.md#integrazione-windows) · da eseguire.
+
+In index.html sostituire «File sul tuo Mac» con «File sul tuo computer». Provare con Edge su Windows la ricerca nel video, la copia dei capitoli, l'anteprima e la conferma di sostituzione. Verificare anche la pagina senza modelli e la leggibilità con ridimensionamento del sistema al 125%.

@@ -44,3 +44,9 @@ Per l'utente l'ultimo intervallo è 01:08–01:30. Nel testo da incollare in You
 | Error | code stabile, message in italiano, retryable booleano, details facoltativi senza contenuto privato |
 
 Stati ammessi: queued → running → succeeded, failed o cancelled. Da queued è possibile annullare. Un lavoro interrotto per chiusura passa a failed con codice INTERRUPTED al riavvio. I risultati restano associati alla versione iniziale. Il cambio di selezione non li trasferisce al video nuovo.
+
+## Windows · W02–W06
+
+[Piano di integrazione](README.md#integrazione-windows) · da eseguire.
+
+Mantenere `relative_path` con separatore `/` anche per una raccolta su un'altra unità. Per esempio, da `E:\YT\videos\screen\Caffè 01.mp4` restituire solo `videos/screen/Caffè 01.mp4`. Il browser usa ID e versione. Escludere lettere di unità, percorsi UNC e nomi dei file temporanei anche dai dettagli degli errori. Verificare che un cambio di versione durante la conferma del salvataggio produca `ASSET_CHANGED`.

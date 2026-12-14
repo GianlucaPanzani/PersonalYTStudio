@@ -5,18 +5,26 @@ import subprocess
 import sys
 import zipfile
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+requires_bash = pytest.mark.skipif(
+    os.name != "posix" or not shutil.which("bash"),
+    reason="Gli script Bash richiedono un ambiente POSIX con Bash.",
+)
 
 
+@requires_bash
 def test_shell_syntax():
     for path in (ROOT / "scripts").glob("*.sh"):
         subprocess.run(["bash", "-n", str(path)], check=True)
 
 
+@pytest.mark.skipif(os.getenv("YT_TEST_PACKAGE") != "1", reason="Esportazione ZIP facoltativa.")
 def test_package(tmp_path):
     project = tmp_path / "Cartella con spazi"
     shutil.copytree(ROOT, project, ignore=shutil.ignore_patterns(
-        ".venv", "build", "dist", "*.egg-info", "__pycache__", ".pytest_cache", ".git",
+        ".venv", ".cache", "build", "dist", "*.egg-info", "__pycache__", ".pytest_cache", ".git",
         "models", "*.bin", "*.mp4", "*.sqlite3"))
     for name in (".env", "tests/prova.mp4", "web/privato.js", "studio/jobs.sqlite3"):
         (project / name).write_text("private", encoding="utf-8")
@@ -29,6 +37,7 @@ def test_package(tmp_path):
                        for name in archive.namelist())
 
 
+@requires_bash
 def test_models_require_selection(tmp_path):
     project = tmp_path / "project"
     (project / "scripts").mkdir(parents=True)
