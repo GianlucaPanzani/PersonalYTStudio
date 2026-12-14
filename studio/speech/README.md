@@ -43,6 +43,8 @@ Dalla versione 0.14 il lettore separa le regioni di parlato quando rileva almeno
 
 ## Windows · W05
 
-[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · completato su campione sintetico.
 
 Verificare in whisper.py la chiamata a `whisper-cli.exe` con argomenti separati e percorsi con spazi. In service.py controllare la chiusura del WAV prima della lettura esterna e la pulizia dei temporanei dopo annullamento. Con small multilingue confrontare parola attesa, accenti e tempi su una registrazione italiana.
+
+**W05 · implementato.** whisper-cli.exe 1.8.5 e Small multilingue verificati su voce sintetica italiana anche in un percorso con spazi e accenti. Il lettore JSON accetta UTF-8 con BOM e nomi con più punti.

@@ -97,3 +97,10 @@ def test_summary_punctuation():
     from studio.editorial.generate import join_summary
     items = [SimpleNamespace(text=t) for t in ("Apriamo il file", "Apriamo il file.", "Pronti?")]
     assert join_summary(items) == "Apriamo il file. Pronti?"
+
+
+@pytest.mark.parametrize("sep", ["\n", "\r\n"])
+def test_clipboard_windows(sep):
+    draft = generate(Model(), transcript(), 30000)
+    draft.summary = f"Caffè{sep}L'ultima città"
+    assert clipboard(draft, 30000).startswith("Caffè\nL'ultima città\n\n00:00 ")

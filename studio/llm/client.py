@@ -29,12 +29,19 @@ class Ollama:
             if not isinstance(body, dict) or "error" in body:
                 raise ValueError
             return body
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+            raise StudioError(ErrorCode.MODEL_UNAVAILABLE,
+                              "Ollama non raggiungibile. Verifica che sia in esecuzione.",
+                              retryable=True) from exc
         except (httpx.HTTPError, ValueError) as exc:
             raise StudioError(ErrorCode.MODEL_UNAVAILABLE,
                               "Verifica Ollama e il modello installato.", retryable=True) from exc
 
     def check(self):
-        for model in self._request("/api/tags").get("models") or []:
+        models = self._request("/api/tags").get("models")
+        if not isinstance(models, list):
+            raise StudioError(ErrorCode.MODEL_UNAVAILABLE, "Elenco modelli Ollama non valido.")
+        for model in models:
             if (isinstance(model, dict) and model.get("name") == self.model
                     and not model.get("remote_host") and model.get("size", 0) > 0):
                 return model.get("digest")

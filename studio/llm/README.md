@@ -26,6 +26,8 @@ client.py controlla il modello in /api/tags e invia a /api/chat fino a 5200 byte
 
 ## Windows · W05
 
-[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · completato su campione sintetico.
 
 Verificare in client.py il servizio locale su `127.0.0.1:11434` anche quando Ollama è già avviato dall'app Windows. Evitare una seconda istanza. Con qwen3:4b già scaricato provare una risposta italiana conforme allo schema a rete scollegata. Distinguere servizio fermo e modello assente nella diagnosi.
+
+**W05 · implementato.** Ollama 0.40.22 con qwen3:4b e cloud disabilitato ha prodotto una bozza italiana. La diagnosi distingue servizio irraggiungibile e modello assente.

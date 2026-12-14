@@ -42,6 +42,8 @@ La classe Proposal conserva le immagini in memoria per il rendering finale. Il m
 
 ## Windows · W05
 
-[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · completato su campione sintetico.
 
 In render.py cercare un carattere grassetto disponibile nella cartella Fonts di Windows e provare anche il caso in cui manchi. Controllare le metriche sulle tre varianti con lettere accentate e titoli lunghi. Verificare leggibilità, margini e riapertura del JPEG dopo il salvataggio di W03.
+
+**W05 · implementato.** La ricerca su Windows prova Arial, Segoe UI e Calibri in grassetto. Controllate tre varianti a 320×180 e tre esportazioni a 3840×2160.

@@ -15,8 +15,9 @@ def inspect(settings, catalog):
         with Ollama(settings, timeout=2) as model:
             model.check()
         llm = True
-    except StudioError:
+    except StudioError as exc:
         llm = False
+        llm_hint = exc.message
     paths = {}
     for location in catalog.refresh():
         name = location.relative_path
@@ -39,7 +40,7 @@ def inspect(settings, catalog):
     if not weights:
         hints.append("Indica i pesi multilingue con --whisper-model.")
     if not llm:
-        hints.append("Avvia Ollama e verifica il modello con ollama list.")
+        hints.append(llm_hint)
     if not writable:
         hints.append("Verifica i permessi di images/miniatures.")
     if "NOT_FOUND" in paths.values():

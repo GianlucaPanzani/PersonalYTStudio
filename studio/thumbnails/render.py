@@ -1,3 +1,6 @@
+import os
+from pathlib import Path
+
 from PIL import ImageDraw, ImageFont
 from studio.core import ErrorCode, StudioError
 from .layouts import compose
@@ -8,9 +11,14 @@ class TextTooLong(StudioError):
 
 
 def font_at(size, font_path):
-    fonts = [font_path] if font_path else [
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "/Library/Fonts/Arial Bold.ttf", "DejaVuSans-Bold.ttf"]
+    if font_path:
+        fonts = [font_path]
+    elif os.name == "nt":
+        folder = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+        fonts = [folder / name for name in ("arialbd.ttf", "segoeuib.ttf", "calibrib.ttf")]
+    else:
+        fonts = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+                 "/Library/Fonts/Arial Bold.ttf", "DejaVuSans-Bold.ttf"]
     for path in fonts:
         try:
             return ImageFont.truetype(str(path), size)

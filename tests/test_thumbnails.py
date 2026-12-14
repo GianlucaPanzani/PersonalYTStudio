@@ -90,3 +90,9 @@ def test_long_text(scene):
 def test_wrong_dimensions():
     with pytest.raises(StudioError):
         encode(image("blue"))
+
+
+def test_missing_font(tmp_path):
+    from studio.thumbnails.render import font_at
+    with pytest.raises(StudioError, match="TrueType"):
+        font_at(48, tmp_path / "missing-font-ytstudio.ttf")

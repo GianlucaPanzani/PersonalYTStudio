@@ -27,7 +27,7 @@ class WhisperCLI:
         run([self.executable, "-m", str(self.model), "-l", language, "-f", str(path),
              "-oj", "-of", str(prefix), "-np"], timeout=self.timeout, cancel=cancel)
         try:
-            data = json.loads(prefix.with_suffix(".json").read_text(encoding="utf-8"))
+            data = json.loads(Path(f"{prefix}.json").read_text(encoding="utf-8-sig"))
             if not isinstance(data, dict) or not isinstance(data.get("transcription"), list):
                 raise ValueError
             return data["transcription"]

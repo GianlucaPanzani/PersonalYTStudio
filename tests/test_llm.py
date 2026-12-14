@@ -48,3 +48,13 @@ def test_absent(tmp_path):
 def test_block_limit(tmp_path):
     with client(tmp_path, [], []) as model, pytest.raises(StudioError):
         model.generate(Summary, {"segments": [], "text": "à"*3000})
+
+
+def test_service_unreachable(tmp_path):
+    def offline(request):
+        raise httpx.ConnectError("offline", request=request)
+
+    with Ollama(Settings(yt_root=tmp_path), transport=httpx.MockTransport(offline)) as model:
+        with pytest.raises(StudioError, match="non raggiungibile") as err:
+            model.check()
+        assert err.value.retryable

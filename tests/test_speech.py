@@ -132,3 +132,35 @@ def test_real_italian(tmp_path):
     assert all(s.end_ms > s.start_ms for s in result.segments)
     if os.getenv("YT_TEST_WORD"):
         assert os.environ["YT_TEST_WORD"].casefold() in " ".join(s.text for s in result.segments).casefold()
+
+
+def test_cli_arguments(tmp_path, monkeypatch):
+    model = tmp_path / "small prova.bin"
+    model.touch()
+    wav = tmp_path / "Caffè 01.parte.wav"
+    wav.touch()
+
+    def decode(args, **options):
+        assert args[args.index("-m")+1] == str(model)
+        assert args[args.index("-f")+1] == str(wav)
+        prefix = args[args.index("-of")+1]
+        Path(prefix + ".json").write_text('{"transcription":[]}', encoding="utf-8-sig")
+
+    monkeypatch.setattr("studio.speech.whisper.run", decode)
+    assert WhisperCLI(model, executable="whisper-cli.exe").decode(wav, "it") == []
+
+
+def test_interrupted_decode_releases_files(setup_video):
+    settings, cat, asset = setup_video()
+
+    class Interrupted(Engine):
+        def decode(self, path, language, cancel):
+            # La rinomina fallirebbe su Windows con il WAV ancora aperto.
+            moved = path.rename(path.with_suffix(".old"))
+            moved.rename(path)
+            raise StudioError(ErrorCode.INTERRUPTED, "Annullato")
+
+    with pytest.raises(StudioError) as err:
+        SpeechService(settings, cat, engine=Interrupted()).transcribe(asset)
+    assert err.value.code == ErrorCode.INTERRUPTED
+    assert not list((settings.cache_dir / "speech").iterdir())

@@ -32,6 +32,8 @@ Dalla versione 0.14, se ci sono da tre a trenta gruppi di segmenti separati da i
 
 ## Windows · W05
 
-[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · completato su campione sintetico.
 
 Ripetere le prove di formatting.py e chapters.py con accenti, apostrofi e righe LF e CRLF. Confrontare titoli, riferimenti ai segmenti e tempi con gli stessi esempi della suite. Verificare in W06 che il testo incollato nel Blocco note conservi paragrafi e capitoli.
+
+**W05 · implementato.** La copia normalizza CRLF e LF prima di unire riepilogo e capitoli. Verificati accenti e apostrofi.

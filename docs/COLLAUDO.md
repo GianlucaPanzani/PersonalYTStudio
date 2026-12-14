@@ -2,7 +2,7 @@
 
 ## Collaudo Windows
 
-[Piano Windows](README.md#integrazione-windows) · W04 completato.
+[Piano Windows](README.md#integrazione-windows) · W05 completato.
 
 **14 dicembre 2026 · verifica preliminare.** Windows 11 x64, build 22631, progetto su NTFS. La [simulazione di pip](FATTIBILITA.md#dipendenze-per-windows) con Python 3.11.9 e destinazione 3.12 è riuscita. FFmpeg, ffprobe, whisper-cli e Ollama non risultano nel PATH della sessione. Nessuna installazione o prova dell'applicazione.
 
@@ -12,7 +12,7 @@
 | W02 | Lettura protetta | Completato |
 | W03 | Conflitto JPEG | Completato |
 | W04 | Codec e tempi dei media | Completato |
-| W05 | Modelli e qualità su parlato italiano | Da eseguire |
+| W05 | Modelli e parlato sintetico italiano | Completato. Parlato naturale in W08 |
 | W06–W07 | Browser, riavvio, prova offline e avvio da un percorso con spazi | Da eseguire |
 | W08 | Test superati, falliti e saltati per Windows, Linux e macOS. Hash degli originali prima e dopo | Da eseguire |
 
@@ -27,6 +27,8 @@ Con `--continue-on-collection-errors` risultano 44 test superati, 4 saltati (due
 **W03 · 14 dicembre 2026.** `pytest -q tests/test_library.py tests/test_jobs.py` con temporanei in `.cache` su NTFS ha superato 22 prove. Due prove saltate per privilegi sui link simbolici. Verificati conflitto tra maiuscole, accessi concorrenti, destinazione aperta, pulizia e giunzione nella cache.
 
 **W04 · 14 dicembre 2026.** FFmpeg e ffprobe 9.1 su Windows. `pytest -q tests/test_media.py tests/test_speech.py tests/test_end_to_end.py` ha superato 26 prove su clip sintetiche, compresi ricerca verso la fine, rotazione, audio ritardato e rilascio del file. Due prove facoltative con modelli rinviate a W05.
+
+**W05 · 14 dicembre 2026.** 52 prove superate su speech, llm, editorial e thumbnails con `YT_TEST_WORD=cartella`. Superata anche `test_local_pipeline` su 28,8 s di parlato sintetico italiano (Microsoft Elsa), Whisper Small 1.8.5 e Qwen3 4B Q4_K_M con Ollama 0.40.22 locale e `OLLAMA_NO_CLOUD=1`. Prima bozza in 86,02 s di cui 5,36 s per la trascrizione. Seconda richiesta in 0,48 s. Cinque titoli, riepilogo e nessun capitolo sotto i 30 s. Miniature in 2,08 s e 0,59 s. Hash del video invariato. Eseguibili e modelli di prova in `.cache`, esclusi da Git. Nessuna disconnessione fisica della rete.
 
 ## Cosa è stato provato
 

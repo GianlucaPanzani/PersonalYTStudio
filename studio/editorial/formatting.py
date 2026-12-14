@@ -28,7 +28,8 @@ def intervals(draft, duration_ms):
 
 def clipboard(draft: Draft, duration_ms):
     lines = [f"{timestamp(start)} {label}" for start, _, label in intervals(draft, duration_ms)]
-    text = "\n\n".join(filter(None, [draft.summary.strip(), "\n".join(lines)]))
+    summary = draft.summary.replace("\r\n", "\n").replace("\r", "\n").strip()
+    text = "\n\n".join(filter(None, [summary, "\n".join(lines)]))
     if len(text) > 5000 or set("<>") & set(text):
         raise StudioError(ErrorCode.INVALID_INPUT, "Descrizione troppo lunga o caratteri non ammessi.")
     return text
