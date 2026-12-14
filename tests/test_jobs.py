@@ -22,7 +22,7 @@ def finish(jobs, uid):
 @pytest.fixture
 def env(tmp_path):
     root = tmp_path/"YT"
-    folder = root/"videos/screen"
+    folder = root/"Videos/Screen"
     folder.mkdir(parents=True)
     file = folder/"a.mp4"
     file.write_bytes(b"clip")

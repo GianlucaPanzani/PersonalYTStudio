@@ -6,9 +6,9 @@ from pathlib import Path
 
 from studio.core import ErrorCode, StudioError
 
-OUTPUT = "images/miniatures"
-FOLDERS = ("uploaded_videos", "videos/screen", "videos/face", "music", OUTPUT)
-CLIPS = ("videos/intro.mp4", "videos/outro.mp4")
+OUTPUT = "Images/Miniatures"
+FOLDERS = ("uploaded_videos", "Videos/Screen", "Videos/Face", "Music", OUTPUT)
+CLIPS = ("Videos/intro.mp4", "Videos/outro.mp4")
 ROOTS = FOLDERS + CLIPS
 if os.name == "nt":
     from .windows import open_binary, pinned

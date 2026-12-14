@@ -17,7 +17,7 @@ from studio.media.runner import run
 def make_video(tmp_path):
     if not all(shutil.which(x) for x in ("ffmpeg", "ffprobe")):
         pytest.skip("Installare FFmpeg con ffprobe")
-    folder = tmp_path / "YT/videos/screen"
+    folder = tmp_path / "YT/Videos/Screen"
     folder.mkdir(parents=True)
     cat = Catalog(Settings(yt_root=tmp_path / "YT"))
 

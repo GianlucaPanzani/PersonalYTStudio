@@ -92,11 +92,11 @@ def test_windows_setup_offline(tmp_path):
     for _ in range(2):
         result = powershell(project, "setup.ps1", "-Python", sys.executable, "-Dev", cwd=tmp_path, **env)
         assert result.returncode == 0, (result.stdout[-500:], result.stderr[-800:])
-    (tmp_path / "Raccolta test/music").mkdir(parents=True)
+    (tmp_path / "Raccolta test/Music").mkdir(parents=True)
     result = powershell(project, "start.ps1", "Raccolta test", "-CacheBase", "Dati test",
                         "-WhisperModel", "pesi assenti.bin", "-Doctor", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     data = json.loads(result.stdout)
-    assert data["locations"]["music"] == "ok" and not data["features"]["speech"]
+    assert data["locations"]["Music"] == "ok" and not data["features"]["speech"]
     assert not (tmp_path / "Dati test").exists()
     assert not (project / "dist").exists()

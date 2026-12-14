@@ -11,9 +11,9 @@ import pytest
 def test_workspace(tmp_path, live_server):
     from playwright.sync_api import sync_playwright, expect
     root = tmp_path / "YT"
-    folder = root / "videos/screen"
+    folder = root / "Videos/Screen"
     folder.mkdir(parents=True)
-    (root/"music").mkdir()
+    (root/"Music").mkdir()
     first = folder / "01 - Montaggio video.mp4"
     subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=960x540:r=3:d=3",
                     "-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",str(first)],check=True)
@@ -66,7 +66,7 @@ def test_workspace(tmp_path, live_server):
             expect(save).to_be_visible(timeout=45000)
             save.click()
             page.click("#yes")
-            target=root/"images/miniatures/01 - Montaggio video.jpg"
+            target=root/"Images/Miniatures/01 - Montaggio video.jpg"
             expect(page.locator("#toast")).to_contain_text("Salvata")
             assert target.is_file()
             save.click()

@@ -14,11 +14,11 @@ from studio.library.paths import directory
 @pytest.fixture
 def catalog(tmp_path):
     root = tmp_path / "YT"
-    for folder in ("videos/screen", "videos/face", "uploaded_videos", "music"):
+    for folder in ("Videos/Screen", "Videos/Face", "uploaded_videos", "Music"):
         (root / folder).mkdir(parents=True)
-    for folder in ("screen", "face"):
-        (root / "videos" / folder / "Caffè.01.mp4").write_bytes(b"sample")
-    (root / "videos/intro.mp4").write_bytes(b"intro")
+    for folder in ("Screen", "Face"):
+        (root / "Videos" / folder / "Caffè.01.mp4").write_bytes(b"sample")
+    (root / "Videos/intro.mp4").write_bytes(b"intro")
     return Catalog(Settings(yt_root=root))
 
 
@@ -26,8 +26,8 @@ def find(catalog, path):
     return next(a for a in catalog.list_children() if a.relative_path == path)
 
 
-def clip(catalog, folder="screen"):
-    return catalog.list_children(find(catalog, "videos/" + folder).id)[0]
+def clip(catalog, folder="Screen"):
+    return catalog.list_children(find(catalog, "Videos/" + folder).id)[0]
 
 
 def jpeg(color="red"):
@@ -40,29 +40,29 @@ def test_locations(catalog):
     locations = catalog.refresh()
     assert len(locations) == 7
     assert {s.relative_path for s in locations if s.error == ErrorCode.NOT_FOUND} == {
-        "images/miniatures", "videos/outro.mp4"}
-    assert find(catalog, "videos/intro.mp4").kind == Kind.VIDEO
-    (catalog.root / "videos/outro.mp4").touch()
-    assert find(catalog, "videos/outro.mp4").kind == Kind.VIDEO
+        "Images/Miniatures", "Videos/outro.mp4"}
+    assert find(catalog, "Videos/intro.mp4").kind == Kind.VIDEO
+    (catalog.root / "Videos/outro.mp4").touch()
+    assert find(catalog, "Videos/outro.mp4").kind == Kind.VIDEO
     with pytest.raises(StudioError):
-        catalog.get_asset("videos/intro.mp4")
+        catalog.get_asset("Videos/intro.mp4")
 
 
 def test_nested(catalog):
-    folder = catalog.root / "music"
+    folder = catalog.root / "Music"
     (folder / "Festa").mkdir()
     (folder / "Festa/brano.wav").touch()
     for name in (".segreto", "file10.mp3", "file2.MP3", "note.txt"):
         (folder / name).touch()
-    children = catalog.list_children(find(catalog, "music").id)
+    children = catalog.list_children(find(catalog, "Music").id)
     assert [a.relative_path for a in children] == [
-        "music/Festa", "music/file2.MP3", "music/file10.mp3", "music/note.txt"]
+        "Music/Festa", "Music/file2.MP3", "Music/file10.mp3", "Music/note.txt"]
     assert children[-1].kind == Kind.OTHER
     assert catalog.list_children(children[0].id)[0].kind == Kind.AUDIO
 
 
-@pytest.mark.parametrize("path", ["/tmp", "music/../videos", "videos", "music//x",
-                                  "videos/intro.mp4/private", "music/.hidden", "private"])
+@pytest.mark.parametrize("path", ["/tmp", "Music/../videos", "Videos", "Music//x",
+                                  "Videos/intro.mp4/private", "Music/.hidden", "private"])
 def test_disallowed(catalog, path):
     with pytest.raises(StudioError) as err:
         with directory(catalog.root, path):
@@ -94,14 +94,14 @@ def test_symlinks(catalog, tmp_path):
     victim = catalog.root / asset.relative_path
     victim.unlink()
     symlink(victim, tmp_path / "external")
-    assert not catalog.list_children(find(catalog, "videos/screen").id)
+    assert not catalog.list_children(find(catalog, "Videos/Screen").id)
     with pytest.raises(StudioError):
         with catalog.open_file(asset.id):
             pytest.fail()
-    symlink(catalog.root / "images", tmp_path)
+    symlink(catalog.root / "Images", tmp_path)
     with pytest.raises(StudioError):
-        ThumbnailWriter(catalog).save(clip(catalog, "face"), jpeg(), create_dirs=True)
-    assert not (tmp_path / "miniatures").exists()
+        ThumbnailWriter(catalog).save(clip(catalog, "Face"), jpeg(), create_dirs=True)
+    assert not (tmp_path / "Miniatures").exists()
 
 
 def test_save(catalog):
@@ -110,10 +110,10 @@ def test_save(catalog):
     with pytest.raises(StudioError) as err:
         writer.save(video, jpeg())
     assert err.value.code == ErrorCode.NOT_FOUND
-    assert not (catalog.root / "images").exists()
+    assert not (catalog.root / "Images").exists()
     first = writer.save(video, jpeg(), create_dirs=True)
-    assert first.relative_path == "images/miniatures/Caffè.01.jpg"
-    second = clip(catalog, "face")
+    assert first.relative_path == "Images/Miniatures/Caffè.01.jpg"
+    second = clip(catalog, "Face")
     with pytest.raises(StudioError) as err:
         writer.save(second, jpeg("blue"))
     assert err.value.code == ErrorCode.TARGET_EXISTS
@@ -135,14 +135,14 @@ def test_invalid(catalog):
     with pytest.raises(StudioError):
         writer.save(clip(catalog), b"fake", create_dirs=True)
     with pytest.raises(StudioError):
-        writer.save(find(catalog, "music"), jpeg(), create_dirs=True)
-    assert not (catalog.root / "images").exists()
+        writer.save(find(catalog, "Music"), jpeg(), create_dirs=True)
+    assert not (catalog.root / "Images").exists()
 
 
 def test_output_link(catalog, tmp_path):
     target = tmp_path / "original.jpg"
     target.write_bytes(b"keep")
-    folder = catalog.root / "images/miniatures"
+    folder = catalog.root / "Images/Miniatures"
     folder.mkdir(parents=True)
     symlink(folder / "Caffè.01.jpg", target)
     with pytest.raises(StudioError):
@@ -171,7 +171,7 @@ def test_permission_failure(catalog, monkeypatch):
     with pytest.raises(StudioError) as err:
         ThumbnailWriter(catalog).save(clip(catalog), jpeg(), create_dirs=True)
     assert err.value.code == ErrorCode.ACCESS_DENIED
-    assert not list((catalog.root / "images/miniatures").iterdir())
+    assert not list((catalog.root / "Images/Miniatures").iterdir())
 
 
 @pytest.mark.skipif(os.name != "nt", reason="NTFS")
@@ -181,10 +181,10 @@ def test_windows_paths(catalog, tmp_path):
 
     for name in ("con.txt", "a:stream", "x.", "x ", "C:/path", "NUL"):
         with pytest.raises(StudioError):
-            validate("music/" + name)
+            validate("Music/" + name)
 
     item = clip(catalog)
-    folder = catalog.root / "videos/screen"
+    folder = catalog.root / "Videos/Screen"
     with catalog.open_file(item.id, item.version) as stream:
         assert stream.read() == b"sample"
         with pytest.raises(PermissionError):
@@ -194,11 +194,11 @@ def test_windows_paths(catalog, tmp_path):
     with pytest.raises(StudioError):
         with catalog.open_file(item.id):
             pytest.fail()
-    assert "videos/screen" not in {a.relative_path for a in catalog.list_children()}
-    _winapi.CreateJunction(str(tmp_path), str(catalog.root / "images"))
+    assert "Videos/Screen" not in {a.relative_path for a in catalog.list_children()}
+    _winapi.CreateJunction(str(tmp_path), str(catalog.root / "Images"))
     with pytest.raises(StudioError):
-        ThumbnailWriter(catalog).save(clip(catalog, "face"), jpeg(), create_dirs=True)
-    assert not (tmp_path / "miniatures").exists()
+        ThumbnailWriter(catalog).save(clip(catalog, "Face"), jpeg(), create_dirs=True)
+    assert not (tmp_path / "Miniatures").exists()
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Condivisione file Windows")

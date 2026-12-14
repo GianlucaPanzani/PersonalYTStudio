@@ -43,7 +43,7 @@ def test_local_pipeline(tmp_path):
     original = Path(os.environ["YT_E2E_VIDEO"])
     initial = file_hash(original)
     root = tmp_path / "YT"
-    folder = root / "videos/screen"
+    folder = root / "Videos/Screen"
     folder.mkdir(parents=True)
     path = folder / ("Prova.01" + original.suffix)
     shutil.copyfile(original, path)
@@ -80,7 +80,7 @@ def test_local_pipeline(tmp_path):
             uid = job.result.candidates[0].id
             assert jobs.preview(uid).startswith(b"\xff\xd8")
             saved = jobs.save(uid, asset.id, asset.version, create_dirs=True)
-            assert saved.relative_path == "images/miniatures/Prova.01.jpg"
+            assert saved.relative_path == "Images/Miniatures/Prova.01.jpg"
             with Image.open(root / saved.relative_path) as jpg:
                 assert jpg.format == "JPEG" and jpg.size == (3840, 2160)
                 jpg.load()
@@ -99,7 +99,7 @@ def test_silent_video(tmp_path):
     import subprocess
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
         pytest.skip("Richiede FFmpeg e ffprobe")
-    folder = tmp_path / "YT/videos/screen"
+    folder = tmp_path / "YT/Videos/Screen"
     folder.mkdir(parents=True)
     file = folder / "Senza audio.mp4"
     subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=640x360:r=2:d=3",
@@ -154,7 +154,7 @@ def test_pause_preserves_offsets(tmp_path):
 
 def test_hash_cancel(tmp_path):
     from threading import Event
-    folder = tmp_path/"YT/music"
+    folder = tmp_path/"YT/Music"
     folder.mkdir(parents=True)
     (folder/"a.mp3").write_bytes(b"sample")
     cat=Catalog(Settings(yt_root=tmp_path/"YT"))

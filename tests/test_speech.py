@@ -61,7 +61,7 @@ def setup_video(tmp_path):
         pytest.skip("Serve FFmpeg con ffprobe")
 
     def build(sound="sine=duration=4"):
-        folder = tmp_path / "YT/videos/screen"
+        folder = tmp_path / "YT/Videos/Screen"
         folder.mkdir(parents=True)
         args = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=s=128x72:d=5"]
         if sound:
@@ -120,7 +120,7 @@ def test_bad_json(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(not os.getenv("YT_TEST_VIDEO"), reason="Campione italiano facoltativo")
 def test_real_italian(tmp_path):
-    folder = tmp_path / "YT/videos/screen"
+    folder = tmp_path / "YT/Videos/Screen"
     folder.mkdir(parents=True)
     shutil.copyfile(Path(os.environ["YT_TEST_VIDEO"]), folder / "test.mp4")
     settings = Settings(yt_root=tmp_path / "YT", cache_base=tmp_path / "cache",

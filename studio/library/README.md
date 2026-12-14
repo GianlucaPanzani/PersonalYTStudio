@@ -5,15 +5,15 @@ La radice YT è esterna al progetto. Il catalogo deve riconoscere queste voci an
 | Percorso relativo | Azione iniziale |
 | --- | --- |
 | uploaded_videos/ | Sfogliare i video già pubblicati e selezionarli |
-| videos/screen/ | Riprodurre registrazioni dello schermo |
-| videos/face/ | Riprodurre riprese della videocamera |
-| videos/intro.mp4 e videos/outro.mp4 | Controllare presenza e riprodurre separatamente |
-| music/ | Ascoltare le tracce |
-| images/miniatures/ | Visualizzare, usare come riferimento e salvare la scelta |
+| Videos/Screen/ | Riprodurre registrazioni dello schermo |
+| Videos/Face/ | Riprodurre riprese della videocamera |
+| Videos/intro.mp4 e Videos/outro.mp4 | Controllare presenza e riprodurre separatamente |
+| Music/ | Ascoltare le tracce |
+| Images/Miniatures/ | Visualizzare, usare come riferimento e salvare la scelta |
 
 - `paths.py` verifica ogni accesso dentro le voci ammesse. Rifiutare percorsi assoluti forniti via HTTP, risalite e link simbolici. Ricontrollare il percorso prima dell'apertura.
 - `catalog.py` implementa list_children, get_asset e refresh. Scansione progressiva, cartelle annidate, ordinamento naturale, file nascosti esclusi. La versione rapida include percorso relativo, dimensione e mtime_ns. Per le cache persistenti aggiungere hash del contenuto calcolato a blocchi.
-- `writer.py` riceve video, JPEG verificato e facoltativa versione della destinazione confermata. Calcola il nome con Path.stem. Se manca images/miniatures chiedere il consenso alla creazione. Scrivere un temporaneo nella stessa directory, pubblicare senza rimpiazzare file esistenti di default. Per sostituire, ricontrollare la versione confermata sotto lock e usare os.replace. Rimuovere i temporanei anche su errore.
+- `writer.py` riceve video, JPEG verificato e facoltativa versione della destinazione confermata. Calcola il nome con Path.stem. Se manca Images/Miniatures chiedere il consenso alla creazione. Scrivere un temporaneo nella stessa directory, pubblicare senza rimpiazzare file esistenti di default. Per sostituire, ricontrollare la versione confermata sotto lock e usare os.replace. Rimuovere i temporanei anche su errore.
 
 Nessuna cancellazione, rinomina o modifica dei video. Il client non sceglie la destinazione. **Prova** due video in cartelle diverse con nome a.b.mp4 producono un conflitto visibile su a.b.jpg. Provare anche accenti, permessi negati e link esterni.
 
@@ -42,7 +42,7 @@ La pubblicazione iniziale usa un hard link per evitare sovrascritture concorrent
 [Piano di integrazione](../../docs/README.md#integrazione-windows) · implementato su Windows 11 x64.
 
 1. In W02 isolare in paths.py le operazioni POSIX. In catalog.py adattare elenco, apertura binaria e controllo della versione. Su Windows verificare i componenti del percorso e l'identità del file aperto tramite handle. Rifiutare nomi riservati, flussi alternativi, link e giunzioni che aggirano la radice. Provare anche lo scambio di una directory tra controllo e apertura.
-2. In W03 adattare writer.py. Creare il temporaneo nella sola cartella `images/miniatures`, chiuderlo prima della pubblicazione e garantire la creazione atomica senza sovrascrittura. Ricontrollare versione del video e destinazione prima della sostituzione confermata. Provare accessi concorrenti, nomi che differiscono solo per maiuscole e file occupato. Verificare la pulizia dopo errore.
+2. In W03 adattare writer.py. Creare il temporaneo nella sola cartella `Images/Miniatures`, chiuderlo prima della pubblicazione e garantire la creazione atomica senza sovrascrittura. Ricontrollare versione del video e destinazione prima della sostituzione confermata. Provare accessi concorrenti, nomi che differiscono solo per maiuscole e file occupato. Verificare la pulizia dopo errore.
 
 **W02 · implementato.** windows.py protegge gli antenati con handle Win32. La lettura verifica il tipo, gli attributi e la versione dal file aperto. Sono ammessi percorsi locali.
 

@@ -1,7 +1,7 @@
 import {$,api,button,node,picture,toast,ask,url} from './api.js'
 
 async function save(s,c,refresh){
-  const path='images/miniatures/'+s.asset.relative_path.split('/').pop().replace(/\.[^.]*$/,'')+'.jpg'
+  const path='Images/Miniatures/'+s.asset.relative_path.split('/').pop().replace(/\.[^.]*$/,'')+'.jpg'
   const body={asset_id:s.asset.id,version:s.asset.version}
   const submit=()=>api('candidates/'+c.id+'/save',body)
   try{
@@ -74,7 +74,7 @@ export function thumbnails(s,changed,launch,refresh){
   function pick(c){
     s.chosen=c.id
     for(const b of $('choices').children)b.setAttribute('aria-pressed',b.dataset.uid===c.id)
-    const path='images/miniatures/'+s.asset.relative_path.split('/').pop().replace(/\.[^.]*$/,'')+'.jpg'
+    const path='Images/Miniatures/'+s.asset.relative_path.split('/').pop().replace(/\.[^.]*$/,'')+'.jpg'
     $('selected').replaceChildren(picture(c.preview_url,'Proposta '+c.layout),node('p',path,'hint'),
       node('p',c.warnings.join(' '),'hint'),button('Salva miniatura',()=>save(s,c,refresh),'image','wide'))
   }

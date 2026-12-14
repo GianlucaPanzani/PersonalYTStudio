@@ -21,7 +21,7 @@ def image(color):
 
 @pytest.fixture
 def scene(tmp_path):
-    folder = tmp_path / "videos/screen"
+    folder = tmp_path / "Videos/Screen"
     folder.mkdir(parents=True)
     (folder / "Caffè.1.mp4").write_bytes(b"fixture")
     cat = Catalog(Settings(yt_root=tmp_path))
@@ -37,7 +37,7 @@ def test_save(scene):
     assert len({i.preview.tobytes() for i in items}) == 3
     assert all(i.candidate.warnings for i in items)
     result = items[1].save(ThumbnailWriter(cat), video.asset, create_dirs=True)
-    assert result.relative_path == "images/miniatures/Caffè.1.jpg"
+    assert result.relative_path == "Images/Miniatures/Caffè.1.jpg"
     with Image.open(cat.root / result.relative_path) as saved:
         assert saved.size == (3840, 2160) and saved.mode == "RGB" and saved.info["icc_profile"]
     with pytest.raises(StudioError):

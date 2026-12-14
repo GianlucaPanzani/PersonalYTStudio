@@ -14,7 +14,7 @@ from studio.library import Catalog
 
 @pytest.fixture
 def api(tmp_path):
-    folder = tmp_path / "YT/videos/screen"
+    folder = tmp_path / "YT/Videos/Screen"
     folder.mkdir(parents=True)
     (folder/"a.mp4").write_bytes(b"0123456789")
     s = Settings(yt_root=tmp_path/"YT", cache_base=tmp_path/"cache")
@@ -102,7 +102,7 @@ def test_jobs(api):
 def test_disconnect_releases_file(tmp_path):
     from studio.api.assets import AssetStream
 
-    folder = tmp_path / "music"
+    folder = tmp_path / "Music"
     folder.mkdir()
     path = folder / "registrazione.mp3"
     path.write_bytes(b"0123456789")

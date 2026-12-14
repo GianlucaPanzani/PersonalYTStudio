@@ -40,7 +40,7 @@ def test_live_server(tmp_path, live_server):
         if sock.connect_ex(("127.0.0.1",8765))==0:
             pytest.skip("Porta 8765 in uso")
     root=tmp_path/"YT test"
-    folder=root/"music"
+    folder=root/"Music"
     folder.mkdir(parents=True)
     (folder/"a.mp3").write_bytes(b"0123456789")
     assert main(["doctor", "--root", str(root), "--cache-base", str(tmp_path / "cache")]) == 0
@@ -52,6 +52,6 @@ def test_live_server(tmp_path, live_server):
             asset = client.get("/api/v1/assets", params={"parent_id": uid}).json()["items"][0]
             r = client.get("/api/v1/assets/"+asset["id"]+"/content", headers={"Range":"bytes=1-3"})
             assert r.status_code == 206 and r.content == b"123"
-            assert asset["relative_path"] == "music/a.mp3"
+            assert asset["relative_path"] == "Music/a.mp3"
         database = next((tmp_path / "cache").rglob("jobs.sqlite3"))
         database.rename(database.with_suffix(".old")).rename(database)

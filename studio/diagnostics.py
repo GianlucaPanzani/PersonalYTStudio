@@ -4,6 +4,7 @@ from shutil import which
 from . import __version__
 from .core import StudioError
 from .llm import Ollama
+from .library.paths import OUTPUT
 
 
 def inspect(settings, catalog):
@@ -25,10 +26,10 @@ def inspect(settings, catalog):
             paths[name] = location.error.value
         else:
             paths[name] = "ok" if os.access(settings.yt_root/name, os.R_OK) else "ACCESS_DENIED"
-    dest = settings.yt_root / "images/miniatures"
+    dest = settings.yt_root / OUTPUT
     while not dest.exists() and dest != settings.yt_root:
         dest = dest.parent
-    writable = (paths["images/miniatures"] in ("ok", "NOT_FOUND")
+    writable = (paths[OUTPUT] in ("ok", "NOT_FOUND")
                 and dest.is_dir() and os.access(dest, os.W_OK | os.X_OK))
     media = tools["ffmpeg"] and tools["ffprobe"]
     speech = media and tools["whisper-cli"] and weights
@@ -42,7 +43,7 @@ def inspect(settings, catalog):
     if not llm:
         hints.append(llm_hint)
     if not writable:
-        hints.append("Verifica i permessi di images/miniatures.")
+        hints.append(f"Verifica i permessi di {OUTPUT}.")
     if "NOT_FOUND" in paths.values():
         hints.append("Verifica le voci mancanti nella cartella YT.")
     return {"version":__version__, "locations":paths, "tools":tools, "whisper_weights":weights,

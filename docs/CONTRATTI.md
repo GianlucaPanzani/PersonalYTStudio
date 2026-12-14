@@ -4,7 +4,7 @@ Nomi JSON in snake_case. Tempi interi in millisecondi dall'inizio della riproduz
 
 ```json
 {
-  "asset": {"id":"v1","version":"rev1","relative_path":"videos/screen/Lezione.01.mp4","kind":"video","duration_ms":90000,"width":1920,"height":1080},
+  "asset": {"id":"v1","version":"rev1","relative_path":"Videos/Screen/Lezione.01.mp4","kind":"video","duration_ms":90000,"width":1920,"height":1080},
   "segments": [
     {"id":"s1","start_ms":0,"end_ms":31000,"text":"Vediamo come importare il file CSV."},
     {"id":"s2","start_ms":31000,"end_ms":68000,"text":"Controlliamo le colonne vuote."},
@@ -49,4 +49,4 @@ Stati ammessi: queued → running → succeeded, failed o cancelled. Da queued �
 
 [Piano di integrazione](README.md#integrazione-windows) · da eseguire.
 
-Mantenere `relative_path` con separatore `/` anche per una raccolta su un'altra unità. Per esempio, da `E:\YT\videos\screen\Caffè 01.mp4` restituire solo `videos/screen/Caffè 01.mp4`. Il browser usa ID e versione. Escludere lettere di unità, percorsi UNC e nomi dei file temporanei anche dai dettagli degli errori. Verificare che un cambio di versione durante la conferma del salvataggio produca `ASSET_CHANGED`.
+Mantenere `relative_path` con separatore `/` anche per una raccolta su un'altra unità. Per esempio, da `E:\YT\Videos\Screen\Caffè 01.mp4` restituire solo `Videos/Screen/Caffè 01.mp4`. Il browser usa ID e versione. Escludere lettere di unità, percorsi UNC e nomi dei file temporanei anche dai dettagli degli errori. Verificare che un cambio di versione durante la conferma del salvataggio produca `ASSET_CHANGED`.

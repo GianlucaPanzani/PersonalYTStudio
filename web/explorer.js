@@ -1,7 +1,7 @@
 import {$,api,node,button,picture,url,icon,toast} from './api.js'
 const groups=[
-  ['Registrazioni',['videos/screen','Schermo','monitor'],['videos/face','Videocamera','video']],
-  ['Risorse',['videos/intro.mp4','Intro','play'],['videos/outro.mp4','Outro','play'],['music','Musica','audio'],['images/miniatures','Miniature','image']],
+  ['Registrazioni',['Videos/Screen','Schermo','monitor'],['Videos/Face','Videocamera','video']],
+  ['Risorse',['Videos/intro.mp4','Intro','play'],['Videos/outro.mp4','Outro','play'],['Music','Musica','audio'],['Images/Miniatures','Miniature','image']],
   ['Archivio',['uploaded_videos','Video pubblicati','archive']]
 ]
 export function explorer(select,active){
@@ -65,7 +65,7 @@ export function explorer(select,active){
   async function refresh(){
     roots=(await api('assets')).items
     const old=stack[0]
-    const path=old && roots.some(f=>f.id===old.id)?stack:[roots.find(f=>f.relative_path==='videos/screen')||roots[0]].filter(Boolean)
+    const path=old && roots.some(f=>f.id===old.id)?stack:[roots.find(f=>f.relative_path==='Videos/Screen')||roots[0]].filter(Boolean)
     await open(path,!active(),true)
   }
   $('filter').oninput=paint
