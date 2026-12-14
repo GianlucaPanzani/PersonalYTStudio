@@ -45,3 +45,5 @@ La pubblicazione iniziale usa un hard link per evitare sovrascritture concorrent
 2. In W03 adattare writer.py. Creare il temporaneo nella sola cartella `images/miniatures`, chiuderlo prima della pubblicazione e garantire la creazione atomica senza sovrascrittura. Ricontrollare versione del video e destinazione prima della sostituzione confermata. Provare accessi concorrenti, nomi che differiscono solo per maiuscole e file occupato. Verificare la pulizia dopo errore.
 
 **W02 · implementato.** windows.py protegge gli antenati con handle Win32. La lettura verifica il tipo, gli attributi e la versione dal file aperto. Sono ammessi percorsi locali.
+
+**W03 · implementato.** Su Windows la prima pubblicazione usa rename senza sostituzione. Per sovrascrivere serve la versione confermata. Il temporaneo resta nella cartella protetta.

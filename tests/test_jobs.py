@@ -115,3 +115,24 @@ def test_thumbnail(env,monkeypatch):
     saved=jobs.save(uid,req.asset_id,req.version,create_dirs=True)
     jobs.clear()
     assert (jobs.pipeline.catalog.root/saved.relative_path).is_file()
+
+
+def test_cache_junction(tmp_path):
+    import os
+    if os.name != "nt":
+        pytest.skip("Giunzioni NTFS")
+    import _winapi
+    from studio.jobs.cache import Cache
+
+    root = tmp_path / "cache"
+    cache = Cache(root)
+    external = tmp_path / "external"
+    external.mkdir()
+    (external / "keep").touch()
+    (root / "refs").rmdir()
+    _winapi.CreateJunction(str(external), str(root / "refs"))
+    for action in (cache.clear, lambda: Cache(root), lambda: cache.reference("ref-" + "0"*64)):
+        with pytest.raises(StudioError) as err:
+            action()
+        assert err.value.code == ErrorCode.ACCESS_DENIED
+    assert (external / "keep").exists()

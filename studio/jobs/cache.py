@@ -13,14 +13,26 @@ def digest(data):
     return sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 
+def check_folder(path):
+    if path.is_symlink() or path.is_junction():
+        raise StudioError(ErrorCode.ACCESS_DENIED, "Cache non valida.")
+
+
 class Cache:
     def __init__(self, root):
-        self.root = root
+        self._root = root
+        check_folder(root)
         for name in ("results", "refs", "speech"):
             path = root / name
-            if path.is_symlink():
-                raise StudioError(ErrorCode.ACCESS_DENIED, "Cache non valida.")
+            check_folder(path)
             path.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+    @property
+    def root(self):
+        check_folder(self._root)
+        for name in ("results", "refs", "speech"):
+            check_folder(self._root / name)
+        return self._root
 
     def upload(self, data):
         read_reference(data)
@@ -42,8 +54,7 @@ class Cache:
     def clear(self):
         for name in ("results", "refs", "speech"):
             folder = self.root / name
-            if folder.is_symlink():
-                raise StudioError(ErrorCode.ACCESS_DENIED, "Cache non valida.")
+            check_folder(folder)
             if folder.exists():
                 shutil.rmtree(folder)
             folder.mkdir(mode=0o700)

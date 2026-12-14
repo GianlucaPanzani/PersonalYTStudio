@@ -4,15 +4,15 @@
 
 ## Windows
 
-**14 dicembre 2026 · branch `win-integr-branch` · W02 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+**14 dicembre 2026 · branch `win-integr-branch` · W03 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
 
-**Prossimo passo · W03.** Verificare la pubblicazione atomica dei JPEG e proteggere la cache dalle giunzioni NTFS.
+**Prossimo passo · W04.** Verificare FFmpeg e ffprobe su un video sintetico e adattare il passaggio del file protetto.
 
 | Passo | Oggetto | Stato |
 | --- | --- | --- |
 | W01 | Ambiente e dipendenze | Completato su Windows 11 x64 |
 | W02 | Percorsi e lettura protetta | Completato su Windows 11 x64 |
-| W03 | Salvataggio JPEG | Da fare |
+| W03 | Salvataggio JPEG | Completato su Windows 11 x64 |
 | W04 | Video e audio | Da fare |
 | W05 | Modelli e grafica | Da fare |
 | W06 | Servizio e browser | Da fare |

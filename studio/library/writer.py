@@ -10,7 +10,7 @@ from PIL import Image
 
 from studio.core import Asset, ErrorCode, Kind, StudioError
 from .catalog import Catalog
-from .paths import OUTPUT, directory, inspect_at
+from .paths import OUTPUT, directory, inspect_at, validate
 
 _WRITE_LOCK = Lock()
 
@@ -39,9 +39,19 @@ class ThumbnailWriter:
         check_jpeg(jpeg)
         name = Path(source.relative_path).stem + ".jpg"
         path = f"{OUTPUT}/{name}"
+        validate(path)
         with _WRITE_LOCK, directory(self.catalog.root, OUTPUT, create=create_dirs) as fd:
             tmp = ".yt-" + token_hex(16)
-            handle = os.open(tmp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=fd)
+            flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+            if os.name == "nt":
+                tmp, name = fd / tmp, fd / name
+                flags |= os.O_BINARY
+                relative = {}
+                destination = {}
+            else:
+                relative = {"dir_fd": fd}
+                destination = {"src_dir_fd": fd, "dst_dir_fd": fd}
+            handle = os.open(tmp, flags, 0o600, **relative)
             try:
                 with os.fdopen(handle, "wb") as stream:
                     stream.write(jpeg)
@@ -50,7 +60,11 @@ class ThumbnailWriter:
                 self.catalog.get_asset(video.id, video.version)
                 if expected_target_version is None:
                     try:
-                        os.link(tmp, name, src_dir_fd=fd, dst_dir_fd=fd)
+                        if os.name == "nt":
+                            # Su Windows rename fallisce se il nome esiste già.
+                            os.rename(tmp, name)
+                        else:
+                            os.link(tmp, name, **destination)
                     except FileExistsError:
                         current = self.catalog._asset(path, inspect_at(fd, path))
                         if current.kind != Kind.IMAGE:
@@ -58,13 +72,12 @@ class ThumbnailWriter:
                         raise StudioError(ErrorCode.TARGET_EXISTS, "Conferma la sostituzione.",
                                           details={"target_version": current.version,
                                                    "target_id": current.id}) from None
-                    os.unlink(tmp, dir_fd=fd)
                 else:
                     current = self.catalog._asset(path, inspect_at(fd, path))
                     if current.kind != Kind.IMAGE or current.version != expected_target_version:
                         raise StudioError(ErrorCode.ASSET_CHANGED, "Destinazione modificata.")
-                    os.replace(tmp, name, src_dir_fd=fd, dst_dir_fd=fd)
+                    os.replace(tmp, name, **destination)
                 return self.catalog._asset(path, inspect_at(fd, path))
             finally:
                 with suppress(FileNotFoundError):
-                    os.unlink(tmp, dir_fd=fd)
+                    os.unlink(tmp, **relative)

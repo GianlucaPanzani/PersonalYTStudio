@@ -167,7 +167,7 @@ def test_concurrent(catalog):
 def test_permission_failure(catalog, monkeypatch):
     def denied(*args, **kwargs):
         raise PermissionError
-    monkeypatch.setattr("studio.library.writer.os.link", denied)
+    monkeypatch.setattr(os, "rename" if os.name == "nt" else "link", denied)
     with pytest.raises(StudioError) as err:
         ThumbnailWriter(catalog).save(clip(catalog), jpeg(), create_dirs=True)
     assert err.value.code == ErrorCode.ACCESS_DENIED
@@ -199,3 +199,21 @@ def test_windows_paths(catalog, tmp_path):
     with pytest.raises(StudioError):
         ThumbnailWriter(catalog).save(clip(catalog, "face"), jpeg(), create_dirs=True)
     assert not (tmp_path / "miniatures").exists()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Condivisione file Windows")
+def test_locked_destination(catalog):
+    video = clip(catalog)
+    writer = ThumbnailWriter(catalog)
+    result = writer.save(video, jpeg(), create_dirs=True)
+    target = catalog.root / result.relative_path
+    target.rename(target.with_name(target.name.upper()))
+    with pytest.raises(StudioError) as conflict:
+        writer.save(video, jpeg("blue"))
+    assert conflict.value.code == ErrorCode.TARGET_EXISTS
+    with target.open("rb") as stream:
+        with pytest.raises(StudioError) as denied:
+            writer.save(video, jpeg("blue"), expected_target_version=result.version)
+        assert denied.value.code == ErrorCode.ACCESS_DENIED
+        assert stream.read() == jpeg()
+    assert len(list(target.parent.iterdir())) == 1
