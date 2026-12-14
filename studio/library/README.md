@@ -1,0 +1,38 @@
+# Unità 02 · raccolta locale
+
+La radice YT è esterna al progetto. Il catalogo deve riconoscere queste voci anche quando mancano e mostrarne lo stato.
+
+| Percorso relativo | Azione iniziale |
+| --- | --- |
+| uploaded_videos/ | Sfogliare i video già pubblicati e selezionarli |
+| videos/screen/ | Riprodurre registrazioni dello schermo |
+| videos/face/ | Riprodurre riprese della videocamera |
+| videos/intro.mp4 e videos/outro.mp4 | Controllare presenza e riprodurre separatamente |
+| music/ | Ascoltare le tracce |
+| images/miniatures/ | Visualizzare, usare come riferimento e salvare la scelta |
+
+- `paths.py` verifica ogni accesso dentro le voci ammesse. Rifiutare percorsi assoluti forniti via HTTP, risalite e link simbolici. Ricontrollare il percorso prima dell'apertura.
+- `catalog.py` implementa list_children, get_asset e refresh. Scansione progressiva, cartelle annidate, ordinamento naturale, file nascosti esclusi. La versione rapida include percorso relativo, dimensione e mtime_ns. Per le cache persistenti aggiungere hash del contenuto calcolato a blocchi.
+- `writer.py` riceve video, JPEG verificato e facoltativa versione della destinazione confermata. Calcola il nome con Path.stem. Se manca images/miniatures chiedere il consenso alla creazione. Scrivere un temporaneo nella stessa directory, pubblicare senza rimpiazzare file esistenti di default. Per sostituire, ricontrollare la versione confermata sotto lock e usare os.replace. Rimuovere i temporanei anche su errore.
+
+Nessuna cancellazione, rinomina o modifica dei video. Il client non sceglie la destinazione. **Prova** due video in cartelle diverse con nome a.b.mp4 producono un conflitto visibile su a.b.jpg. Provare anche accenti, permessi negati e link esterni.
+
+
+## Interfaccia disponibile dalla versione 0.3
+
+```python
+from studio.core import Settings
+from studio.library import Catalog, ThumbnailWriter
+
+catalog = Catalog(Settings(yt_root="~/Movies/YT"))
+for location in catalog.refresh():
+    print(location.relative_path, location.error or "disponibile")
+for asset in catalog.list_children():
+    print(asset.id, asset.relative_path)
+```
+
+Per entrare in una cartella usare `catalog.list_children(asset.id)`. Le sette voci iniziali sono presentate direttamente senza esporre altre cartelle della radice. Conservare una sola istanza per processo. Gli ID sono opachi e temporanei. Usare `catalog.get_asset(id, expected_version)` per controllare la versione, `with catalog.open_file(id, expected_version) as stream:` per la lettura e `catalog.content_hash(id, expected_version)` per SHA-256. Il tipo è dedotto dall'estensione, la verifica dei codec spetta alla fase 03.
+
+Il futuro modulo grafico passerà i byte del JPEG a `ThumbnailWriter(catalog).save(video, jpeg)`. Il risultato è un Asset. Se la cartella manca, chiedere conferma prima di ripetere con `create_dirs=True`. Su TARGET_EXISTS mostrare l'anteprima tramite details["target_id"]. Solo dopo conferma passare il valore di details["target_version"] come expected_target_version. Se la versione cambia, interrompere e aggiornare l'anteprima.
+
+La pubblicazione iniziale usa un hard link per evitare sovrascritture concorrenti. Serve un filesystem POSIX con supporto agli hard link, come APFS. Su volumi incompatibili il salvataggio fallisce senza sostituire file. La sostituzione è serializzata tra i thread del server singolo. Programmi esterni non partecipano al lock. Il controllo JPEG verifica decodifica, peso e limite di pixel. La risoluzione di esportazione e la qualità restano responsabilità della fase 07.

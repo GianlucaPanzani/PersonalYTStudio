@@ -1,0 +1,74 @@
+# YT Studio · preparazione di video per YouTube
+
+**Versione 0.14 · fase 13.** [Installazione e avvio](scripts/README.md) · [Collaudo e limiti](docs/COLLAUDO.md) · [Stato del progetto](STATO.md).
+
+YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apri la cartella YT, riproduci una registrazione, prepara i testi e salva una copertina JPEG. La pubblicazione è manuale. I file e i modelli rimangono sul computer. Non sono necessarie chiavi API. Montaggio multitraccia e sincronizzazione delle riprese restano estensioni future.
+
+## Primo avvio sul Mac
+
+Estrai lo ZIP in una cartella separata dai video. Nel Terminale entra in YTStudio, la cartella contenente questo README. Sostituisci "$HOME/Movies/YT" con la cartella YT esistente. Mantieni le virgolette se ci sono spazi.
+
+1. Controlla cosa è disponibile.
+
+```bash
+bash scripts/check_macos.sh
+```
+
+2. Se usi [Homebrew](https://brew.sh/), installa solo i componenti mancanti. Python 3.12 basta per aprire il sito. Per le miniature servono FFmpeg e ffprobe. Per i testi automatici aggiungi Whisper e Ollama.
+
+```bash
+brew install python@3.12 ffmpeg whisper.cpp ollama
+bash scripts/setup.sh
+```
+
+3. Per usare i testi automatici, avvia Ollama se non è già in esecuzione. Lascia questo terminale aperto.
+
+```bash
+OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+4. In un secondo terminale, sempre dalla cartella YTStudio, scarica i modelli una sola volta (circa 3 GB totali). Puoi saltare questo comando per usare solo libreria, testi manuali e miniature da fotogrammi.
+
+```bash
+bash scripts/models.sh all
+```
+
+5. Avvia il sito. Ripeti questo comando per gli avvii successivi. Per i testi automatici assicurati che Ollama sia in esecuzione.
+
+```bash
+bash scripts/start.sh "$HOME/Movies/YT"
+```
+
+Apri [YT Studio sul tuo Mac](http://127.0.0.1:8765). Scegli un video dalla libreria e usa le schede Testi e Miniature. Per fermare il server premi Ctrl+C nel terminale di avvio. Copia prima i testi modificati perché le bozze manuali restano solo nella pagina. Vedi la [guida grafica](web/README.md) e le [istruzioni di installazione](scripts/README.md).
+
+## Verifica e sviluppo
+
+Per la diagnostica senza avvio esegui `.venv/bin/python -m studio doctor --root "$HOME/Movies/YT"`. Per i test usa `.venv/bin/python -m pip install -e '.[dev]'` e `.venv/bin/python -m pytest -q`. Le prove facoltative dei browser e di Whisper sono descritte nella [guida dei test](tests/README.md). Il file pyproject.toml configura pacchetti e risorse web. .gitignore esclude gli artefatti locali. Gli script di installazione sono stati eseguiti su Linux con Python 3.12 e verificati per la disponibilità delle dipendenze su Apple Silicon. Resta la prova nativa sul Mac.
+
+## Dove trovare le specifiche
+
+Ogni cartella contiene una guida. I nomi dei file sorgente nelle guide sono il piano di sviluppo. Quando un file viene creato, aggiornarne descrizione e stato.
+
+| Guida | Responsabilità |
+| --- | --- |
+| [STATO.md](STATO.md) | Prossima consegna e istruzioni di ripresa |
+| [docs](docs/README.md) | Architettura, contratti, fattibilità e fonti |
+| [studio](studio/README.md) | Avvio e collegamento dei moduli Python |
+| [core](studio/core/README.md) | Configurazione, tipi ed errori |
+| [library](studio/library/README.md) | Raccolta YT e salvataggio |
+| [media](studio/media/README.md) | Analisi, audio e fotogrammi |
+| [speech](studio/speech/README.md) | Trascrizione con tempi |
+| [llm](studio/llm/README.md) | Modello linguistico locale |
+| [editorial](studio/editorial/README.md) | Titoli, descrizione e capitoli |
+| [thumbnails](studio/thumbnails/README.md) | Varianti grafiche, controlli ed esportazione |
+| [jobs](studio/jobs/README.md) | Coda, cache e recupero |
+| [api](studio/api/README.md) | Comunicazione tra browser e Python |
+| [web](web/README.md) | Interfaccia e stati utente |
+| [tests](tests/README.md) | Verifiche automatiche e sul Mac |
+| [scripts](scripts/README.md) | Installazione, diagnostica e distribuzione |
+
+## Scelte di base
+
+Python e FastAPI con HTML, CSS e JavaScript nativi. Il backend legge direttamente dal disco e supporta la ricerca nel video. Nessun caricamento del video verso un servizio esterno. Il browser gestisce anteprime, moduli e appunti. SQLite conserva i lavori locali. Nessun account, server remoto, chiave a pagamento o abbonamento previsto. Restano i costi di hardware, corrente e download. Vedi [limiti e fonti](docs/FATTIBILITA.md).
+
+Le funzioni di backend disponibili fino alla fase 07 sono descritte nelle guide di [media](studio/media/README.md), [trascrizione](studio/speech/README.md), [Ollama](studio/llm/README.md), [testi](studio/editorial/README.md) e [miniature](studio/thumbnails/README.md). Per le prove integrate usare il catalogo della stessa sessione. Le miniature si possono creare anche senza Ollama.

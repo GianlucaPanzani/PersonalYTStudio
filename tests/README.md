@@ -1,0 +1,65 @@
+# Test incrementali e unità 13
+
+Unità 01 e 02 completate con 23 casi in test_core.py e 16 in test_library.py. Aggiungere un test insieme a ciascuna unità. Usare pytest, tmp_path e servizi simulati per la suite ordinaria. In conftest.py costruire una raccolta YT temporanea con tutte le voci previste. Non accedere mai alla raccolta personale dai test.
+
+| File previsto | Casi minimi |
+| --- | --- |
+| test_core.py | Configurazione, JSON, vincoli e percorsi |
+| test_library.py | File mancanti, nomi Unicode, link esterni, salvataggi concorrenti |
+| test_media.py | Colori e toni generati localmente, rotazione e offset audio |
+| test_speech.py | Segmenti sintetici, silenzio, lingua e tempi |
+| test_llm.py | JSON non valido, timeout, servizio assente |
+| test_editorial.py | Capitoli, duplicati e contenuti senza riscontro |
+| test_thumbnails.py | Proporzioni, dimensioni, leggibilità, riferimenti corrotti |
+| test_jobs.py | Annullamento, riavvio, cache e modifica del video |
+| test_api.py | Streaming, errori, origine, associazione candidato/video |
+| test_cli.py | Diagnostica, avvio e arresto |
+| test_browser.py | Playwright con media sintetici, copia, modifica e conflitto |
+| test_end_to_end.py | Percorso integrato con modelli locali esplicitamente abilitati |
+
+## Collaudo sul Mac
+
+Registrare separatamente test simulati, prove con strumenti reali e verifiche umane. Usare campioni autorizzati di 5 e 30 minuti con parlato italiano e uno senza voce. Ripetere a cache vuota e calda. Annotare modello, versione, durata per fase, picco memoria, spazio su disco, reattività del browser e tempo di correzione manuale. Concordare la soglia di attesa accettabile prima di dichiarare le prestazioni adeguate.
+
+Controllare che ogni titolo sia sostenuto dal contenuto. Confrontare gli inizi dei capitoli con annotazioni umane. Verificare che nessuna sezione sia sotto dieci secondi e che il testo incollato mantenga le righe. Aprire il JPEG esportato e controllare il percorso, la nitidezza e la leggibilità su schermo piccolo. Confrontare gli hash dei media originali prima e dopo. Ripetere offline con i modelli già presenti.
+
+Esito da annotare per ogni prova in STATO.md con data, ambiente, risultato atteso, osservato e motivo delle prove saltate. Se le soluzioni gratuite falliscono, descrivere il limite prima di proporre altre tecnologie.
+
+Unità 03 completata con otto prove in test_media.py. Installare FFmpeg 7 o successivo con ffprobe per eseguirle tutte.
+
+Unità 04 completata con 15 prove in test_speech.py, di cui una opzionale con modello reale. Per attivarla usare un video breve con voce italiana autorizzato, whisper-cli nel PATH e i pesi locali:
+
+```bash
+YT_TEST_VIDEO="/percorso/video.mp4" YT_TEST_MODEL="$HOME/.local/share/YTStudio/models/ggml-small.bin" YT_TEST_WORD="cartella" python -m pytest -q
+```
+
+Sostituire cartella con una parola effettivamente pronunciata. Senza YT_TEST_VIDEO il test reale viene saltato. Nessun peso o video è incluso.
+
+Unità 05 · test_llm.py usa httpx.MockTransport per errori, schema e riferimenti. Per la prova reale passare al client Plan i tre segmenti del JSON di docs/CONTRATTI.md come coppie segment_id e text. Ripetere tre volte controllando anche il senso delle frasi.
+
+Unità 06 · test_editorial.py usa un modello simulato per 10 casi di durata, copia, modifica e sintesi.
+
+Unità 07 · test_thumbnails.py contiene dieci prove con immagini in memoria, riferimento facoltativo, regole offline, file danneggiati, sfondi scuri e pubblicazione JPEG tramite il catalogo.
+
+Unità 08 · test_jobs.py verifica cache, riavvio, annullamento e salvataggio con video temporanei e servizi simulati.
+
+Unità 09 · test_api.py usa httpx.ASGITransport sulla stessa origine del server senza richiedere porte aperte.
+
+Unità 10 · test_cli.py verifica doctor, radice assente, porta già occupata e avvio TCP con streaming e SIGINT. Arrestare eventuali istanze prima di eseguire le prove per evitare di saltare il test della porta.
+
+Unità 11 · test_browser.py avvia un server temporaneo e usa una clip H.264 generata da FFmpeg con libx264. Installare il gruppo dev e i browser con python -m playwright install chromium webkit. Eseguire separatamente YT_BROWSER=chromium python -m pytest -q tests/test_browser.py e YT_BROWSER=webkit python -m pytest -q tests/test_browser.py. YT_BROWSER_BIN permette di scegliere un eseguibile compatibile. Le prove non usano la raccolta personale.
+
+Unità 12 · test_scripts.py controlla sintassi Bash, scelta esplicita dei modelli e contenuto dello ZIP. Per il collaudo sul Mac seguire anche scripts/README.md.
+
+## Unità 13 · collaudo ripetibile
+
+La suite standard comprende anche un video senza traccia audio, l'interruzione durante la lettura del file e gli offset in presenza di lunghe pause. Per i modelli reali, installare prima le dipendenze di sviluppo e i modelli come nel README. Chiudere YT Studio per liberare la porta della prova browser. Lasciare in esecuzione una sola istanza di Ollama.
+
+```bash
+source .venv/bin/activate
+export YT_TEST_MODEL="$HOME/.local/share/YTStudio/models/ggml-small.bin"
+export YT_E2E_VIDEO="/percorso/filmato-italiano.mp4"
+python -m pytest -s -q tests/test_end_to_end.py
+```
+
+Per ogni durata usare un video autorizzato diverso, con parlato e fotogrammi nitidi. La prova lavora su una copia temporanea, calcola l'impronta prima e dopo e salva la miniatura in una raccolta temporanea. Le proposte e i tempi vengono stampati nel terminale. Le chiamate di inferenza usano i modelli locali installati. La seconda richiesta verifica il riuso della cache. Se si conoscono in anticipo gli inizi in secondi, impostare per esempio YT_E2E_STARTS=0,60,120,180,240. La tolleranza è di due secondi. Omettere questa variabile per filmati di cui non si conoscono i tempi. Annotare sul Mac la memoria in Monitoraggio Attività, la durata della correzione manuale e l'usabilità durante l'elaborazione. Vedi [rapporto](../docs/COLLAUDO.md).
