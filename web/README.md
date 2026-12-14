@@ -8,7 +8,7 @@ Una pagina locale senza compilazione JavaScript. Schermo di riferimento da 15 po
 | styles.css | Tema scuro neutro, evidenza della selezione, focus visibile, adattamento a schermi stretti |
 | api.js | Richieste relative, token, errori, polling con intervallo crescente e arresto a fine lavoro |
 | app.js | Stato corrente per asset e versione, avvio, cambio selezione, avvisi per modifiche non salvate |
-| explorer.js | Cartelle, ricerca, aggiornamento e voci mancanti |
+| explorer.js | Cartelle, ricerca, aggiornamento, collegamenti Internet e voci mancanti |
 | player.js | Video, audio, immagini e salto al tempo di un capitolo |
 | editorial.js | Titoli copiabili singolarmente, descrizione modificabile, intervalli cliccabili e copia completa |
 | thumbnails.js | Riferimenti, prompt, parametri grafici, confronto, selezione, conferma e salvataggio |
@@ -40,3 +40,7 @@ Gli asset statici sono inclusi nella distribuzione Python e serviti sotto /ui. m
 In index.html sostituire «File sul tuo Mac» con «File sul tuo computer». Provare con Edge su Windows la ricerca nel video, la copia dei capitoli, l'anteprima e la conferma di sostituzione. Verificare anche la pagina senza modelli e la leggibilità con ridimensionamento del sistema al 125%.
 
 **W06 · implementato.** La dicitura «File sul tuo computer» è comune ai sistemi. Verificati in Edge i formati da 390 e 1440 pixel e la conferma della sostituzione della miniatura.
+
+## Collegamenti
+
+Nella sezione Web scegli «Collegamenti». Ogni voce mostra il nome del file senza estensione e il dominio. Il clic apre il sito in una scheda separata senza trasmettere il riferimento alla pagina locale. Il video selezionato e la bozza rimangono nella scheda di YT Studio. I collegamenti non validi restano visibili e disattivati.

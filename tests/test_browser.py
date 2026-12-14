@@ -14,6 +14,11 @@ def test_workspace(tmp_path, live_server):
     folder = root / "Videos/Screen"
     folder.mkdir(parents=True)
     (root/"Music").mkdir()
+    links = root / "Links"
+    links.mkdir()
+    destination = "https://example.invalid/guide?q=1&lang=it"
+    (links / "Guida.url").write_text("[InternetShortcut]\nURL="+destination)
+    (links / "Errore.url").write_text("[InternetShortcut]\nURL=file:///invalid")
     first = folder / "01 - Montaggio video.mp4"
     subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=960x540:r=3:d=3",
                     "-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",str(first)],check=True)
@@ -90,6 +95,21 @@ def test_workspace(tmp_path, live_server):
             page.get_by_role("button", name="Video pubblicati").click()
             expect(page.locator("#list .file")).to_have_count(1)
             page.locator("#list .file").click()
+            expect(page.locator("#filename")).to_have_text("Pubblicato.mp4")
+            page.context.route("https://example.invalid/**",
+                               lambda route: route.fulfill(content_type="text/html", body="<title>Guida</title>"))
+            page.get_by_role("button", name="Collegamenti").click()
+            expect(page.locator("#list .shortcut")).to_have_count(2)
+            expect(page.locator("#list a")).to_have_count(1)
+            expect(page.locator("#list a")).to_contain_text("example.invalid")
+            expect(page.locator("#list [aria-disabled=true]")).to_contain_text("non valido")
+            with page.context.expect_page(timeout=10000) as opened:
+                page.get_by_role("link", name="Guida", exact=False).click()
+            tab = opened.value
+            expect(tab).to_have_title("Guida")
+            assert tab.url == destination
+            assert tab.evaluate("window.opener === null && !document.referrer")
+            tab.close()
             expect(page.locator("#filename")).to_have_text("Pubblicato.mp4")
             assert not errors,errors
             browser.close()

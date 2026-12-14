@@ -11,7 +11,8 @@ from threading import RLock
 from pydantic import BaseModel
 
 from studio.core import Asset, ErrorCode, Kind, Settings, StudioError
-from .paths import ROOTS, directory, inspect_at, open_at
+from . import links
+from .paths import LINKS, ROOTS, directory, inspect_at, open_at
 
 EXTENSIONS = {
     Kind.VIDEO: {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"},
@@ -57,6 +58,8 @@ class Catalog:
         ext = Path(path).suffix.lower()
         kind = Kind.FOLDER if stat.S_ISDIR(info.st_mode) else next(
             (k for k, types in EXTENSIONS.items() if ext in types), Kind.OTHER)
+        if path.startswith(LINKS + "/") and kind != Kind.FOLDER:
+            kind = Kind.LINK if ext in links.EXTENSIONS else Kind.OTHER
         return Asset(id=key, relative_path=path, version=version(path, info), kind=kind)
 
     def _inspect(self, path: str) -> Asset:
@@ -98,8 +101,20 @@ class Catalog:
                     info = inspect_at(fd, path)
                 except (FileNotFoundError, StudioError):
                     continue
+                if (path.startswith(LINKS + "/") and not stat.S_ISDIR(info.st_mode)
+                        and Path(name).suffix.lower() not in links.EXTENSIONS):
+                    continue
                 items.append(self._asset(path, info))
         return sorted(items, key=natural_key)
+
+    def link_url(self, asset: Asset) -> str | None:
+        if asset.kind != Kind.LINK:
+            return None
+        try:
+            with self.open_file(asset.id, asset.version) as stream:
+                return links.read_url(stream, Path(asset.relative_path).suffix.lower())
+        except StudioError:
+            return None
 
     @contextmanager
     def open_file(self, asset_id: str, expected_version: str | None = None):

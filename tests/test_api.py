@@ -122,3 +122,14 @@ def test_disconnect_releases_file(tmp_path):
     with pytest.raises(ConnectionResetError):
         asyncio.run(response.stream_response(disconnected))
     path.rename(path.with_suffix(".old"))
+
+
+def test_web_shortcuts(api, tmp_path):
+    call, _ = api
+    folder = tmp_path / "YT/Links"
+    folder.mkdir()
+    (folder / "Prova.url").write_bytes(b"[InternetShortcut]\r\nURL=https://example.org/page\r\n")
+    root = next(a for a in call("GET", "/assets").json()["items"] if a["relative_path"] == "Links")
+    item, = call("GET", "/assets?parent_id="+root["id"]).json()["items"]
+    assert item["kind"] == "link" and item["href"] == "https://example.org/page"
+    assert call("GET", f"/assets/{item['id']}/content").status_code == 422

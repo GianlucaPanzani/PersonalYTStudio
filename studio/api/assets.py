@@ -20,7 +20,13 @@ def listing(request: Request, parent_id: str | None = None, offset: int = Query(
         missing = [r for r in roots if r.error]
     else:
         items = catalog.list_children(parent_id)
-    return {"items":items[offset:offset+limit], "total":len(items), "missing":missing}
+    page = []
+    for asset in items[offset:offset+limit]:
+        if asset.kind == Kind.LINK:
+            page.append({**asset.model_dump(), "href": catalog.link_url(asset)})
+        else:
+            page.append(asset)
+    return {"items": page, "total": len(items), "missing": missing}
 
 
 @router.get("/assets/{uid}")

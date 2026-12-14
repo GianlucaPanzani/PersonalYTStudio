@@ -35,7 +35,7 @@ Per l'utente l'ultimo intervallo è 01:08–01:30. Nel testo da incollare in You
 
 | Tipo | Campi e vincoli |
 | --- | --- |
-| Asset | Come sopra. Per l'elenco iniziale sono ammessi metadati tecnici nulli. kind comprende folder, video, audio, image e other |
+| Asset | Come sopra. Per l'elenco iniziale sono ammessi metadati tecnici nulli. kind comprende folder, video, audio, image, link e other |
 | Transcript | asset_id, version, language, model, segments ordinati, warnings |
 | JobRequest | asset_id, version, task (editorial o thumbnails), language, prompt facoltativo, reference_ids facoltativi, selected_title facoltativo |
 | Job | id, task, asset_id, version, state, stage, progress opzionale tra 0 e 1, result opzionale, error opzionale |

@@ -62,6 +62,7 @@ studio/jobs/store.py
 studio/library/README.md
 studio/library/__init__.py
 studio/library/catalog.py
+studio/library/links.py
 studio/library/paths.py
 studio/library/windows.py
 studio/library/writer.py

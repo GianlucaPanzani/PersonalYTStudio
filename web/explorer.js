@@ -2,8 +2,31 @@ import {$,api,node,button,picture,url,icon,toast} from './api.js'
 const groups=[
   ['Registrazioni',['Videos/Screen','Schermo','monitor'],['Videos/Face','Videocamera','video']],
   ['Risorse',['Videos/intro.mp4','Intro','play'],['Videos/outro.mp4','Outro','play'],['Music','Musica','audio'],['Images/Miniatures','Miniature','image']],
-  ['Archivio',['Videos/Uploaded','Video pubblicati','archive']]
+  ['Archivio',['Videos/Uploaded','Video pubblicati','archive']],
+  ['Web',['Links','Collegamenti','link']]
 ]
+function linkRow(file,name){
+  const label=name.replace(/\.(url|webloc)$/i,'')
+  let site
+  try{
+    const url=new URL(file.href)
+    if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password)site=url
+  }catch{}
+  const row=node(site?'a':'div',null,'file shortcut')
+  const tile=node('span',null,'tile')
+  tile.append(icon('link'))
+  const details=node('span',null,'name')
+  details.append(node('span',label),node('small',site?.host||'Collegamento non valido'))
+  row.append(tile,details)
+  if(site){
+    row.href=site.href
+    row.target='_blank'
+    row.rel='noopener noreferrer'
+    row.title=site.href
+    row.setAttribute('aria-label',label+' · '+site.host+' · Apri in una nuova scheda')
+  }else row.setAttribute('aria-disabled','true')
+  return row
+}
 export function explorer(select,active){
   let stack=[],entries=[],serial=0,roots=[]
   function paint(){
@@ -14,6 +37,10 @@ export function explorer(select,active){
     if(!list.length)$('list').append(node('p',$('filter').value?'Nessun risultato.':'Nessun file in questa cartella.'))
     for(const f of list){
       const name=f.relative_path.split('/').pop()
+      if(f.kind==='link'){
+        $('list').append(linkRow(f,name))
+        continue
+      }
       const b=button(name,()=>f.kind==='folder'?open([...stack,f]):choose(f),'','file')
       b.replaceChildren();b.setAttribute('aria-current',f.id===a?.id && f.version===a.version)
       let tile=node('span',null,'tile');tile.append(icon(f.kind))

@@ -38,3 +38,7 @@ L'applicazione si costruisce con create_app(catalog, queue, health, lifespan=...
 In assets.py provare richieste Range valide e fuori limite, salto nel video e disconnessione del browser. Verificare il rilascio del file al termine della risposta. In thumbnails.py provare conflitto, conferma e destinazione occupata. Ispezionare il JSON per escludere percorsi locali e mantenere i codici dei contratti.
 
 **W06 · implementato.** AssetStream chiude esplicitamente il generatore anche quando la connessione si interrompe durante l’invio. Verificati Range, HEAD e risposta 416.
+
+## Collegamenti Internet
+
+Nell'elenco restituito da `GET /api/v1/assets` per `Links` e le sue sottocartelle, le voci con `kind=link` hanno un campo `href` con l'indirizzo HTTP o HTTPS verificato. Il valore è nullo se non è disponibile un indirizzo valido. Il percorso `/content` resta riservato ai media.

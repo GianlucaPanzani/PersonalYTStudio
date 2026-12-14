@@ -4,6 +4,12 @@
 
 YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apri la cartella YT, riproduci una registrazione, prepara i testi e salva una copertina JPEG. La pubblicazione è manuale. I file e i modelli rimangono sul computer. Non sono necessarie chiavi API. Montaggio multitraccia e sincronizzazione delle riprese restano estensioni future.
 
+## Cartelle della raccolta
+
+Scegli come radice la cartella che contiene `Videos`, `Music`, `Images` e `Links`. Le registrazioni si trovano in `Videos/Screen` e `Videos/Face`. «Video pubblicati» apre `Videos/Uploaded`. Le copertine si salvano in `Images/Miniatures`. Sui dischi che distinguono maiuscole e minuscole rispetta questi nomi.
+
+Per aggiungere un sito, salva un collegamento Internet Windows (`.url`) o macOS (`.webloc`) in `Links`. Aggiorna il catalogo e scegli «Collegamenti». Controlla il dominio sotto il nome e fai clic per aprire il sito in una nuova scheda. Vedi la [guida della raccolta](studio/library/README.md).
+
 ## Primo avvio su Windows
 
 Verificato su Windows 11 x64 e disco locale NTFS con Edge, Chromium e WebKit. Da PowerShell entra nella cartella del progetto. Su questo PC l'ambiente è già pronto. Per una copia nuova servono Python 3.12 x64 e, per i video, FFmpeg e ffprobe. Vedi [componenti e modelli](scripts/README.md#w07). I comandi usano RemoteSigned per la singola esecuzione.

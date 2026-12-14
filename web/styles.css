@@ -19,3 +19,12 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid #40414b;border-
 @media(max-width:900px){main{display:flex;flex-direction:column;height:auto}aside{padding:10px 16px}.sidefoot,aside h2,nav h3{display:none}aside .row{padding:0}aside{flex-direction:row;align-items:center;gap:6px}nav{display:flex;overflow:auto;gap:3px}nav button{width:auto;white-space:nowrap;margin:0;padding:8px}.tools{border-top:1px solid var(--line)}#list{max-height:200px;overflow:auto}.crumb{display:none}header{padding:0 16px;height:58px}.brand{font-size:18px}#health{font-size:12px;padding:5px;gap:6px}.tools,.center{overflow:visible}.files{margin-top:12px;padding-top:12px}#screen{margin-top:12px}h1{font-size:17px}}
 @media(max-width:460px){#transport{gap:2px}#mark{padding:5px}#transport button{padding:5px}.brand img{width:28px}.files .row{flex-wrap:wrap}.search{max-width:100%;width:100%}.center,.tools{padding:14px}}
 .stamp small{display:block;text-align:center;margin-top:3px;font:11px monospace}#toast{pointer-events:none} @media(max-width:460px){#toast{width:90%}}
+
+.shortcut{display:flex;align-items:center;font-size:13px;text-decoration:none}
+.shortcut .name{display:grid;gap:4px;min-width:0}
+.shortcut .name>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shortcut .name small{margin-left:0;color:var(--soft)}
+a.shortcut:hover{background:#32343d;color:var(--ink)}
+a.shortcut:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+a.shortcut .tile{color:var(--red)}
+.shortcut[aria-disabled=true]{opacity:.65}

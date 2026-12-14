@@ -9,8 +9,10 @@ La radice YT è esterna al progetto. Il catalogo deve riconoscere queste voci an
 | Videos/Face/ | Riprodurre riprese della videocamera |
 | Videos/intro.mp4 e Videos/outro.mp4 | Controllare presenza e riprodurre separatamente |
 | Music/ | Ascoltare le tracce |
+| Links/ | Aprire i collegamenti Internet in una nuova scheda |
 | Images/Miniatures/ | Visualizzare, usare come riferimento e salvare la scelta |
 
+- `links.py` legge fino a 64 KiB per collegamento in `Links` e nelle sue sottocartelle. Accetta file `.url` e `.webloc` con indirizzi HTTP o HTTPS senza credenziali. Il server non contatta il sito e non esegue file del sistema operativo.
 - `paths.py` verifica ogni accesso dentro le voci ammesse. Rifiutare percorsi assoluti forniti via HTTP, risalite e link simbolici. Ricontrollare il percorso prima dell'apertura.
 - `catalog.py` implementa list_children, get_asset e refresh. Scansione progressiva, cartelle annidate, ordinamento naturale, file nascosti esclusi. La versione rapida include percorso relativo, dimensione e mtime_ns. Per le cache persistenti aggiungere hash del contenuto calcolato a blocchi.
 - `writer.py` riceve video, JPEG verificato e facoltativa versione della destinazione confermata. Calcola il nome con Path.stem. Se manca Images/Miniatures chiedere il consenso alla creazione. Scrivere un temporaneo nella stessa directory, pubblicare senza rimpiazzare file esistenti di default. Per sostituire, ricontrollare la versione confermata sotto lock e usare os.replace. Rimuovere i temporanei anche su errore.
@@ -31,7 +33,7 @@ for asset in catalog.list_children():
     print(asset.id, asset.relative_path)
 ```
 
-Per entrare in una cartella usare `catalog.list_children(asset.id)`. Le sette voci iniziali sono presentate direttamente senza esporre altre cartelle della radice. Conservare una sola istanza per processo. Gli ID sono opachi e temporanei. Usare `catalog.get_asset(id, expected_version)` per controllare la versione, `with catalog.open_file(id, expected_version) as stream:` per la lettura e `catalog.content_hash(id, expected_version)` per SHA-256. Il tipo è dedotto dall'estensione, la verifica dei codec spetta alla fase 03.
+Per entrare in una cartella usare `catalog.list_children(asset.id)`. Le otto voci iniziali sono presentate direttamente senza esporre altre cartelle della radice. Conservare una sola istanza per processo. Gli ID sono opachi e temporanei. Usare `catalog.get_asset(id, expected_version)` per controllare la versione, `with catalog.open_file(id, expected_version) as stream:` per la lettura e `catalog.content_hash(id, expected_version)` per SHA-256. Il tipo è dedotto dall'estensione, la verifica dei codec spetta alla fase 03.
 
 Il futuro modulo grafico passerà i byte del JPEG a `ThumbnailWriter(catalog).save(video, jpeg)`. Il risultato è un Asset. Se la cartella manca, chiedere conferma prima di ripetere con `create_dirs=True`. Su TARGET_EXISTS mostrare l'anteprima tramite details["target_id"]. Solo dopo conferma passare il valore di details["target_version"] come expected_target_version. Se la versione cambia, interrompere e aggiornare l'anteprima.
 

@@ -38,9 +38,9 @@ def jpeg(color="red"):
 
 def test_locations(catalog):
     locations = catalog.refresh()
-    assert len(locations) == 7
+    assert len(locations) == 8
     assert {s.relative_path for s in locations if s.error == ErrorCode.NOT_FOUND} == {
-        "Images/Miniatures", "Videos/outro.mp4"}
+        "Images/Miniatures", "Videos/outro.mp4", "Links"}
     assert find(catalog, "Videos/intro.mp4").kind == Kind.VIDEO
     (catalog.root / "Videos/outro.mp4").touch()
     assert find(catalog, "Videos/outro.mp4").kind == Kind.VIDEO
@@ -230,3 +230,42 @@ def test_published_videos(catalog):
     with pytest.raises(StudioError):
         with directory(catalog.root, "uploaded_videos"):
             pytest.fail()
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16", "cp1252"])
+def test_shortcut(catalog, encoding):
+    folder = catalog.root / "Links"
+    folder.mkdir()
+    content = ("[{0000}]\nProp3=19,11\n[InternetShortcut]\n"
+               "URL=https://example.org/caffè?q=a%20b&x=3#parte\nIconIndex=0\n")
+    shortcut = folder / "Caffè.URL"
+    shortcut.write_bytes(content.encode(encoding))
+    (folder / "privato.txt").write_text("private")
+    item, = catalog.list_children(find(catalog, "Links").id)
+    assert item.kind == Kind.LINK
+    assert catalog.link_url(item) == "https://example.org/caff%C3%A8?q=a%20b&x=3#parte"
+    shortcut.write_bytes(b"[InternetShortcut]\nURL=https://example.org/replaced")
+    assert catalog.link_url(item) is None
+
+
+@pytest.mark.parametrize("address", [
+    "file:///C:/test", "javascript:alert(1)", "data:text/html,test",
+    "https://name:secret@example.org", "//example.org", "https://", "x"*65536,
+])
+def test_bad_shortcut(catalog, address):
+    folder = catalog.root / "Links"
+    folder.mkdir()
+    (folder / "test.url").write_text("[InternetShortcut]\nURL=" + address)
+    item, = catalog.list_children(find(catalog, "Links").id)
+    assert catalog.link_url(item) is None
+
+
+def test_webloc(catalog):
+    import plistlib
+    folder = catalog.root / "Links"
+    folder.mkdir()
+    address = "http://example.org/page"
+    (folder / "a.webloc").write_bytes(plistlib.dumps({"URL": address}, fmt=plistlib.FMT_BINARY))
+    (folder / "b.webloc").write_bytes(b"bad")
+    items = catalog.list_children(find(catalog, "Links").id)
+    assert [catalog.link_url(item) for item in items] == [address, None]

@@ -21,6 +21,7 @@ class Kind(StrEnum):
     VIDEO = "video"
     AUDIO = "audio"
     IMAGE = "image"
+    LINK = "link"
     OTHER = "other"
 
 
