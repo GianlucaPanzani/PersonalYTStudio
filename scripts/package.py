@@ -18,6 +18,11 @@ docs/README.md
 pyproject.toml
 scripts/README.md
 scripts/check_macos.sh
+scripts/windows.ps1
+scripts/check_windows.ps1
+scripts/models.ps1
+scripts/setup.ps1
+scripts/start.ps1
 scripts/models.sh
 scripts/package.py
 scripts/requirements.lock

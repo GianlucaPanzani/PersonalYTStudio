@@ -2,7 +2,7 @@
 
 ## Collaudo Windows
 
-[Piano Windows](README.md#integrazione-windows) · W06 completato.
+[Piano Windows](README.md#integrazione-windows) · W07 completato.
 
 **14 dicembre 2026 · verifica preliminare.** Windows 11 x64, build 22631, progetto su NTFS. La [simulazione di pip](FATTIBILITA.md#dipendenze-per-windows) con Python 3.11.9 e destinazione 3.12 è riuscita. FFmpeg, ffprobe, whisper-cli e Ollama non risultano nel PATH della sessione. Nessuna installazione o prova dell'applicazione.
 
@@ -14,7 +14,7 @@
 | W04 | Codec e tempi dei media | Completato |
 | W05 | Modelli e parlato sintetico italiano | Completato. Parlato naturale in W08 |
 | W06 | Edge, API e riavvio | Completato su Windows 11 |
-| W07 | Installazione, prova offline e avvio da un percorso con spazi | Da eseguire |
+| W07 | Installazione offline e avvio da un percorso con spazi | Completato |
 | W08 | Test superati, falliti e saltati per Windows, Linux e macOS. Hash degli originali prima e dopo | Da eseguire |
 
 **W01 · 14 dicembre 2026.** CPython 3.12.16 x64, pip 26.3.1, pytest 9.2.0 e Playwright 1.66.0. Installazione modificabile di ytstudio-local 0.14.0 riuscita. `pip check` non segnala dipendenze mancanti o incompatibili.
@@ -32,6 +32,8 @@ Con `--continue-on-collection-errors` risultano 44 test superati, 4 saltati (due
 **W05 · 14 dicembre 2026.** 52 prove superate su speech, llm, editorial e thumbnails con `YT_TEST_WORD=cartella`. Superata anche `test_local_pipeline` su 28,8 s di parlato sintetico italiano (Microsoft Elsa), Whisper Small 1.8.5 e Qwen3 4B Q4_K_M con Ollama 0.40.22 locale e `OLLAMA_NO_CLOUD=1`. Prima bozza in 86,02 s di cui 5,36 s per la trascrizione. Seconda richiesta in 0,48 s. Cinque titoli, riepilogo e nessun capitolo sotto i 30 s. Miniature in 2,08 s e 0,59 s. Hash del video invariato. Eseguibili e modelli di prova in `.cache`, esclusi da Git. Nessuna disconnessione fisica della rete.
 
 **W06 · 14 dicembre 2026.** `python -m pytest -q -rs --tb=short` con Edge, FFmpeg e Whisper ha superato 130 prove. Sei saltate, di cui due Bash, due link simbolici senza privilegi, ZIP facoltativo e prova con Ollama già superata separatamente in W05. Il comando doctor con entrambi i modelli ha confermato tutte le funzioni. Verificati riavvio, chiusura SQLite e rilascio del file alla disconnessione. In Edge senza modelli verificati ricerca, testo con accenti su due righe, salvataggio e conferma della sostituzione a scala 125%. Appunti e Ctrl+C simulati. Restano le prove manuali e le regressioni sugli altri sistemi.
+
+**W07 · 14 dicembre 2026.** PowerShell 5.1 su NTFS. Tre prove Windows superate in test_scripts.py, compresa doppia installazione con `-Dev`, `PIP_NO_INDEX=1` e wheel locali in una nuova copia con spazi e accenti. Due avvii da cartella esterna, API health raggiungibile senza modelli e arresto con Ctrl+Break. `models.ps1 all` ha verificato entrambe le impronte locali. Download iniziale e ripresa di rete via PowerShell ancora da collaudare.
 
 ## Cosa è stato provato
 

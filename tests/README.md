@@ -86,3 +86,5 @@ Remove-Item Env:YT_BROWSER
 Per le prove reali impostare con `$env:` le variabili delle prove Whisper e di fine percorso descritte sopra. Ripetere su campioni autorizzati da 5 e 30 minuti e senza voce. Registrare a parte le verifiche manuali su Edge e le regressioni su Linux e macOS.
 
 **W06 · implementato.** conftest.py avvia un server locale e simula Ctrl+C nel figlio su Windows. Per Edge usare `YT_BROWSER=chromium` e `YT_BROWSER_BIN` con il percorso di msedge.exe. Il test intercetta la scrittura degli appunti senza modificare quelli di sistema.
+
+**W07 · implementato.** Per ripetere la doppia installazione imposta `YT_TEST_WHEELS` con il percorso di una cartella di wheel per il lock e il gruppo dev. Il test usa una copia temporanea e disabilita gli indici pip.

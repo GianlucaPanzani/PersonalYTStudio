@@ -4,9 +4,9 @@
 
 ## Windows
 
-**14 dicembre 2026 · branch `win-integr-branch` · W06 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+**14 dicembre 2026 · branch `win-integr-branch` · W07 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
 
-**Prossimo passo · W07.** Preparare gli script PowerShell e verificare il secondo avvio senza Bash. Lavorare sul branch corrente senza esportare ZIP.
+**Prossimo passo · W08.** Eseguire la suite Windows e il collaudo con campioni autorizzati. Distinguere le prove native e quelle mancanti.
 
 | Passo | Oggetto | Stato |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 | W04 | Video e audio | Completato su Windows 11 x64 |
 | W05 | Modelli e grafica | Completato su Windows 11 x64 |
 | W06 | Servizio e browser | Completato su Windows 11 x64 |
-| W07 | Installazione e avvio PowerShell | Da fare |
+| W07 | Installazione e avvio PowerShell | Completato su Windows 11 x64 |
 | W08 | Collaudo nativo e regressioni | Da fare |
 
 Per ogni consegna Windows completare un solo passo con le relative prove. Aggiornare la riga, le guide interessate e il [registro di collaudo](docs/COLLAUDO.md#collaudo-windows). Segnalare gli eventuali blocchi prima di modificare altri file o iniziare il passo successivo.

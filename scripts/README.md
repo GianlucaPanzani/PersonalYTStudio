@@ -28,7 +28,7 @@ Solo se richiesto, `python3.12 scripts/package.py` ricrea la versione corrente i
 
 ## Windows · W01 e W07
 
-[Piano di integrazione](../docs/README.md#integrazione-windows) · W01 completato, W07 da eseguire.
+[Piano di integrazione](../docs/README.md#integrazione-windows) · W01 e W07 completati.
 
 ### W01
 
@@ -63,5 +63,16 @@ $py = ".\.venv\Scripts\python.exe"
 
 ### W07
 
-1. Affiancare `check_windows.ps1`, `setup.ps1`, `models.ps1` e `start.ps1` agli script Bash. Risolvere il progetto da `$PSScriptRoot`, conservare gli argomenti con spazi e propagare i codici di uscita. Separare diagnosi e download. Richiedere la scelta esplicita dei modelli e verificare le stesse impronte di models.sh.
-2. Aggiornare test_scripts.py. Provare il progetto con PowerShell, una seconda installazione e un avvio senza modelli. Conservare le prove Bash sui sistemi che le eseguono.
+I [comandi di avvio](../README.md#primo-avvio-su-windows) funzionano da Windows PowerShell 5.1. Usa una cartella di progetto separata dalla raccolta su NTFS locale. Conserva le virgolette sui nomi con spazi.
+
+| File | Uso |
+| --- | --- |
+| windows.ps1 | Funzioni condivise. Riconosce gli strumenti locali di questa copia in `.cache` e quelli nel PATH. Il PATH originale viene ripristinato |
+| check_windows.ps1 | Mostra architettura, disco, Python e strumenti disponibili. Nessuna installazione |
+| setup.ps1 | Crea o riusa `.venv`. Per scegliere l'interprete iniziale usa `-Python "C:\Percorso\python.exe"`. Aggiungi `-Dev` per pytest e Playwright |
+| models.ps1 | `serve` avvia Ollama locale con cloud disabilitato. `whisper`, `ollama` e `all` selezionano i download con le impronte indicate sopra |
+| start.ps1 | Accetta la raccolta come primo argomento. Opzioni `-CacheBase`, `-WhisperModel` e `-Doctor`. I percorsi relativi partono dalla cartella del chiamante |
+
+Per una nuova copia installa [Python 3.12 x64](https://www.python.org/downloads/windows/) e aggiungi al PATH le cartelle degli eseguibili di [FFmpeg con ffprobe](https://ffmpeg.org/download.html), [whisper-cli](https://github.com/ggml-org/whisper.cpp/releases) e [Ollama](https://ollama.com/download/windows) secondo le funzioni desiderate. I file locali di prova e i pesi non sono in Git. Gli script non richiedono Bash e non cambiano la policy di sistema.
+
+Whisper usa `%LOCALAPPDATA%\YTStudio\Models\ggml-small.bin` o la copia già presente in `.cache` se manca il file predefinito. Il download riparte dal file .part. Se il server non accetta la ripresa, sposta il file parziale prima di riprovare. Un file esistente con impronta diversa resta intatto. Ollama usa la variabile OLLAMA_MODELS se impostata, altrimenti la cartella locale `.cache\ollama-models` se presente, oppure il proprio archivio standard. Se è già in esecuzione, i comandi interrogano l'istanza locale attiva.

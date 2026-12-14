@@ -4,27 +4,34 @@
 
 YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apri la cartella YT, riproduci una registrazione, prepara i testi e salva una copertina JPEG. La pubblicazione è manuale. I file e i modelli rimangono sul computer. Non sono necessarie chiavi API. Montaggio multitraccia e sincronizzazione delle riprese restano estensioni future.
 
-## Windows · avvio sul PC di prova
+## Primo avvio su Windows
 
-**W01–W06 completati su Windows 11 x64 e NTFS.** In questa copia sono già presenti Python 3.12.16, FFmpeg 9.1, Whisper Small e Ollama con Qwen3 4B. `.venv` e `.cache` restano locali e non sono incluse nel repository. Per una nuova installazione vedi [ambiente Python](scripts/README.md#w01) e [piano W07](STATO.md#windows).
+Da PowerShell entra nella cartella del progetto. Su questo PC l'ambiente è già pronto. Per una copia nuova servono Python 3.12 x64 e, per i video, FFmpeg e ffprobe. Vedi [componenti e modelli](scripts/README.md#w07). I comandi usano RemoteSigned per la singola esecuzione.
 
-Per i testi automatici, se Ollama non è già attivo, apri PowerShell nella cartella del progetto e lascia aperta questa finestra. Per la sola libreria, i testi manuali e le miniature puoi saltare questo passaggio.
+1. Controlla gli strumenti. Esegui setup alla prima installazione o dopo un aggiornamento delle dipendenze.
 
 ```powershell
-$env:OLLAMA_NO_CLOUD = "1"
-$env:OLLAMA_HOST = "127.0.0.1:11434"
-$env:OLLAMA_MODELS = (Resolve-Path .cache\ollama-models).Path
-.\.cache\ollama\ollama.exe serve
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check_windows.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\setup.ps1
 ```
 
-In una seconda finestra PowerShell nella stessa cartella sostituisci `E:\Video\YT` con la radice della raccolta. La modifica del PATH vale solo per questa finestra.
+2. Per i testi automatici servono anche whisper-cli e Ollama. Se Ollama è fermo, avvialo in una finestra separata dalla cartella del progetto.
 
 ```powershell
-$yt = "E:\Video\YT"
-$py = ".\.venv\Scripts\python.exe"
-$env:PATH = "$PWD\.cache\ffmpeg\ffmpeg-9.1-essentials_build\bin;$PWD\.cache\whisper\Release;$env:PATH"
-& $py -m studio doctor --root $yt --whisper-model .cache\ggml-small.bin
-& $py -m studio serve --root $yt --whisper-model .cache\ggml-small.bin
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\models.ps1 serve
+```
+
+Per scaricare o verificare i due modelli esegui una volta nella prima finestra il comando seguente. Puoi saltare tutto il punto 2 per usare i testi manuali e le miniature da fotogrammi.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\models.ps1 all
+```
+
+3. Sostituisci `E:\Video\YT` con la tua raccolta. Per gli avvii successivi basta l'ultimo comando con il percorso corretto e, per i testi automatici, Ollama in esecuzione.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start.ps1 "E:\Video\YT" -Doctor
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start.ps1 "E:\Video\YT"
 ```
 
 Apri [YT Studio](http://127.0.0.1:8765) in Edge. Per fermare il servizio premi Ctrl+C nel terminale. Le bozze manuali restano nella pagina. Vedi [collaudo Windows](docs/COLLAUDO.md#collaudo-windows) e [piano in otto passi](docs/README.md#integrazione-windows).
