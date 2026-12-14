@@ -66,7 +66,7 @@ Per ogni durata usare un video autorizzato diverso, con parlato e fotogrammi nit
 
 ## Windows · W01–W08
 
-[Piano di integrazione](../docs/README.md#integrazione-windows) · [esito W01](../docs/COLLAUDO.md#collaudo-windows).
+[Piano di integrazione](../docs/README.md#integrazione-windows) · [esiti W01–W06](../docs/COLLAUDO.md#collaudo-windows).
 
 Da W01 test_scripts.py esegue le prove Bash solo su sistemi POSIX con Bash. La prova dello ZIP richiede una scelta esplicita. Per ogni passo eseguire i test del modulo e annotare i casi saltati. In test_library.py distinguere permessi per i link simbolici e prove con giunzioni NTFS. In test_cli.py controllare la chiusura del server anche su Windows.
 
@@ -84,3 +84,5 @@ Remove-Item Env:YT_BROWSER
 ```
 
 Per le prove reali impostare con `$env:` le variabili delle prove Whisper e di fine percorso descritte sopra. Ripetere su campioni autorizzati da 5 e 30 minuti e senza voce. Registrare a parte le verifiche manuali su Edge e le regressioni su Linux e macOS.
+
+**W06 · implementato.** conftest.py avvia un server locale e simula Ctrl+C nel figlio su Windows. Per Edge usare `YT_BROWSER=chromium` e `YT_BROWSER_BIN` con il percorso di msedge.exe. Il test intercetta la scrittura degli appunti senza modificare quelli di sistema.

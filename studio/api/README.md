@@ -33,6 +33,8 @@ L'applicazione si costruisce con create_app(catalog, queue, health, lifespan=...
 
 ## Windows · W06
 
-[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · implementato su Windows 11 x64.
 
 In assets.py provare richieste Range valide e fuori limite, salto nel video e disconnessione del browser. Verificare il rilascio del file al termine della risposta. In thumbnails.py provare conflitto, conferma e destinazione occupata. Ispezionare il JSON per escludere percorsi locali e mantenere i codici dei contratti.
+
+**W06 · implementato.** AssetStream chiude esplicitamente il generatore anche quando la connessione si interrompe durante l’invio. Verificati Range, HEAD e risposta 416.

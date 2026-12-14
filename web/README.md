@@ -35,6 +35,8 @@ Gli asset statici sono inclusi nella distribuzione Python e serviti sotto /ui. m
 
 ## Windows · W06
 
-[Piano di integrazione](../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../docs/README.md#integrazione-windows) · implementato su Windows 11 x64.
 
 In index.html sostituire «File sul tuo Mac» con «File sul tuo computer». Provare con Edge su Windows la ricerca nel video, la copia dei capitoli, l'anteprima e la conferma di sostituzione. Verificare anche la pagina senza modelli e la leggibilità con ridimensionamento del sistema al 125%.
+
+**W06 · implementato.** La dicitura «File sul tuo computer» è comune ai sistemi. Verificati in Edge i formati da 390 e 1440 pixel e la conferma della sostituzione della miniatura.

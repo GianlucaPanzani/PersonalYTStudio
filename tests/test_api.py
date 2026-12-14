@@ -97,3 +97,28 @@ def test_jobs(api):
     assert call("POST",path+"/cancel").status_code==200
     assert call("GET","/candidates/fake/preview").status_code==404
     assert call("POST","/candidates/fake/save",json={"asset_id":a.id,"version":a.version}).status_code==404
+
+
+def test_disconnect_releases_file(tmp_path):
+    from studio.api.assets import AssetStream
+
+    folder = tmp_path / "music"
+    folder.mkdir()
+    path = folder / "registrazione.mp3"
+    path.write_bytes(b"0123456789")
+    cat = Catalog(Settings(yt_root=tmp_path))
+    asset = cat.list_children(cat.list_children()[0].id)[0]
+
+    def chunks():
+        with cat.open_file(asset.id, asset.version) as stream:
+            yield stream.read(2)
+            pytest.fail("Lettura dopo disconnessione")
+
+    async def disconnected(message):
+        if message["type"] == "http.response.body":
+            raise ConnectionResetError
+
+    response = AssetStream(chunks())
+    with pytest.raises(ConnectionResetError):
+        asyncio.run(response.stream_response(disconnected))
+    path.rename(path.with_suffix(".old"))

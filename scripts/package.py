@@ -84,6 +84,7 @@ studio/thumbnails/quality.py
 studio/thumbnails/references.py
 studio/thumbnails/render.py
 tests/README.md
+tests/conftest.py
 tests/test_api.py
 tests/test_browser.py
 tests/test_cli.py

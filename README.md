@@ -4,9 +4,30 @@
 
 YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apri la cartella YT, riproduci una registrazione, prepara i testi e salva una copertina JPEG. La pubblicazione è manuale. I file e i modelli rimangono sul computer. Non sono necessarie chiavi API. Montaggio multitraccia e sincronizzazione delle riprese restano estensioni future.
 
-## Windows · integrazione prevista
+## Windows · avvio sul PC di prova
 
-**W01 completato.** Su Windows 11 x64 il progetto e le dipendenze di sviluppo sono installati in `.venv` con Python 3.12.16. [Comandi PowerShell](scripts/README.md#w01) · [Esito dei test](docs/COLLAUDO.md#collaudo-windows). Da W02 la CLI e la lettura del catalogo funzionano su Windows. W03 aggiunge il salvataggio JPEG su NTFS. I comandi di avvio qui sotto si riferiscono al Mac. Vedi [verifica delle dipendenze](docs/FATTIBILITA.md#dipendenze-per-windows), [piano in otto passi](docs/README.md#integrazione-windows) e [prossima consegna](STATO.md#windows).
+**W01–W06 completati su Windows 11 x64 e NTFS.** In questa copia sono già presenti Python 3.12.16, FFmpeg 9.1, Whisper Small e Ollama con Qwen3 4B. `.venv` e `.cache` restano locali e non sono incluse nel repository. Per una nuova installazione vedi [ambiente Python](scripts/README.md#w01) e [piano W07](STATO.md#windows).
+
+Per i testi automatici, se Ollama non è già attivo, apri PowerShell nella cartella del progetto e lascia aperta questa finestra. Per la sola libreria, i testi manuali e le miniature puoi saltare questo passaggio.
+
+```powershell
+$env:OLLAMA_NO_CLOUD = "1"
+$env:OLLAMA_HOST = "127.0.0.1:11434"
+$env:OLLAMA_MODELS = (Resolve-Path .cache\ollama-models).Path
+.\.cache\ollama\ollama.exe serve
+```
+
+In una seconda finestra PowerShell nella stessa cartella sostituisci `E:\Video\YT` con la radice della raccolta. La modifica del PATH vale solo per questa finestra.
+
+```powershell
+$yt = "E:\Video\YT"
+$py = ".\.venv\Scripts\python.exe"
+$env:PATH = "$PWD\.cache\ffmpeg\ffmpeg-9.1-essentials_build\bin;$PWD\.cache\whisper\Release;$env:PATH"
+& $py -m studio doctor --root $yt --whisper-model .cache\ggml-small.bin
+& $py -m studio serve --root $yt --whisper-model .cache\ggml-small.bin
+```
+
+Apri [YT Studio](http://127.0.0.1:8765) in Edge. Per fermare il servizio premi Ctrl+C nel terminale. Le bozze manuali restano nella pagina. Vedi [collaudo Windows](docs/COLLAUDO.md#collaudo-windows) e [piano in otto passi](docs/README.md#integrazione-windows).
 
 ## Primo avvio sul Mac
 

@@ -4,9 +4,9 @@
 
 ## Windows
 
-**14 dicembre 2026 · branch `win-integr-branch` · W05 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+**14 dicembre 2026 · branch `win-integr-branch` · W06 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
 
-**Prossimo passo · W06.** Verificare il servizio, le API, il rilascio delle risorse e il flusso nel browser Windows.
+**Prossimo passo · W07.** Preparare gli script PowerShell e verificare il secondo avvio senza Bash. Lavorare sul branch corrente senza esportare ZIP.
 
 | Passo | Oggetto | Stato |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | W03 | Salvataggio JPEG | Completato su Windows 11 x64 |
 | W04 | Video e audio | Completato su Windows 11 x64 |
 | W05 | Modelli e grafica | Completato su Windows 11 x64 |
-| W06 | Servizio e browser | Da fare |
+| W06 | Servizio e browser | Completato su Windows 11 x64 |
 | W07 | Installazione e avvio PowerShell | Da fare |
 | W08 | Collaudo nativo e regressioni | Da fare |
 

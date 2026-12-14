@@ -17,7 +17,8 @@ from .library import Catalog
 def serve(settings):
     # Riservare la porta prima di aprire il registro dei lavori.
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        option = socket.SO_EXCLUSIVEADDRUSE if sys.platform == "win32" else socket.SO_REUSEADDR
+        listener.setsockopt(socket.SOL_SOCKET, option, 1)
         try:
             listener.bind(("127.0.0.1", 8765))
             listener.listen(128)

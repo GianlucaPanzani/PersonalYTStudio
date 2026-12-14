@@ -1,18 +1,14 @@
 """Esecuzione esplicita con YT_BROWSER=chromium oppure webkit."""
 import os
 import shutil
-import signal
 import socket
 import subprocess
-import sys
-import time
 
-import httpx
 import pytest
 
 
 @pytest.mark.skipif(not os.getenv("YT_BROWSER"), reason="Browser opzionale")
-def test_workspace(tmp_path):
+def test_workspace(tmp_path, live_server):
     from playwright.sync_api import sync_playwright, expect
     root = tmp_path / "YT"
     folder = root / "videos/screen"
@@ -25,42 +21,41 @@ def test_workspace(tmp_path):
     with socket.socket() as sock:
         if sock.connect_ex(("127.0.0.1",8765))==0:
             pytest.skip("Porta in uso")
-    proc=subprocess.Popen([sys.executable,"-m","studio","serve","--root",str(root),
-                           "--cache-base",str(tmp_path/"cache")])
-    origin="http://127.0.0.1:8765"
-    try:
-        for _ in range(90):
-            assert proc.poll() is None
-            try:
-                httpx.get(origin,trust_env=False).raise_for_status()
-                break
-            except httpx.ConnectError:
-                time.sleep(.1)
+    with live_server(root) as client:
+        origin = str(client.base_url)
         with sync_playwright() as pw:
             engine=os.environ["YT_BROWSER"]
             launch={}
             if os.getenv("YT_BROWSER_BIN"):
                 launch["executable_path"]=os.environ["YT_BROWSER_BIN"]
             browser=getattr(pw,engine).launch(**launch)
-            page=browser.new_page(viewport={"width":1440,"height":920})
+            page=browser.new_page(viewport={"width":1440,"height":920},
+                                  device_scale_factor=1.25 if os.name == "nt" else 1)
+            # Verificare il testo senza sovrascrivere gli appunti dell'utente.
+            page.add_init_script("""Object.defineProperty(navigator, 'clipboard', {
+                value: {writeText: async value => {window.copiedText = value}}
+            })""")
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
             page.set_default_timeout(10000)
             page.goto(origin)
             expect(page.locator("#filename")).to_have_text(first.name)
+            if os.name == "nt" and engine == "chromium":
+                expect(page.locator("#media")).to_have_js_property("duration", 3)
+                page.locator("#media").evaluate("video => video.currentTime = 1.5")
+                expect(page.locator("#time")).to_have_text("00:01")
             page.fill("#title","Guida al montaggio")
-            page.fill("#summary","Testo personale")
+            page.fill("#summary","Caffè e città\nSeconda riga")
             page.click("#add")
             page.fill(".chapter > input","Introduzione")
             page.click(".chapter button:last-child")
             page.locator(".file").nth(1).click()
             expect(page.locator("#title")).to_have_value("")
             page.locator(".file").first.click()
-            expect(page.locator("#summary")).to_have_value("Testo personale")
+            expect(page.locator("#summary")).to_have_value("Caffè e città\nSeconda riga")
             page.click("#copy")
-            expect(page.locator("#modal[open], #toast:has-text('Copiato')").first).to_be_visible()
-            if page.locator("#modal").is_visible():
-                page.click("#no")
+            expect(page.locator("#toast")).to_contain_text("Copiato")
+            assert page.evaluate("window.copiedText") == "Caffè e città\nSeconda riga"
             page.click("#imagesTab")
             expect(page.locator("#headline")).to_have_value("Guida al montaggio")
             page.fill("#headline","Video")
@@ -76,7 +71,10 @@ def test_workspace(tmp_path):
             assert target.is_file()
             save.click()
             expect(page.locator(".compare img")).to_have_count(2)
-            page.click("#no")
+            previous = target.stat().st_ino
+            with page.expect_response(lambda r: r.url.endswith("/save") and r.request.method == "POST") as saved:
+                page.click("#yes")
+            assert saved.value.status == 200 and target.stat().st_ino != previous
             page.click("#textsTab")
             page.fill("#filter","Seconda")
             expect(page.locator(".file")).to_have_count(1)
@@ -88,7 +86,3 @@ def test_workspace(tmp_path):
                     page.screenshot(path=os.environ["YT_SCREEN"]+str(width)+".png",full_page=True)
             assert not errors,errors
             browser.close()
-    finally:
-        if proc.poll() is None:
-            proc.send_signal(signal.SIGINT)
-            proc.wait(timeout=15)

@@ -19,8 +19,10 @@ La cache contiene riferimenti, testi, risultati JPEG e cronologia in chiaro. cle
 
 ## Windows · W03 e W06
 
-[Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
+[Piano di integrazione](../../docs/README.md#integrazione-windows) · implementato su Windows 11 x64.
 
 In W03 verificare che cache.py rifiuti le giunzioni verso cartelle esterne. In W06 controllare in store.py e queue.py la chiusura delle connessioni SQLite e dei file temporanei. Interrompere un lavoro, riavviare e verificare `INTERRUPTED`. Ripetere la richiesta a cache calda e controllare che il cambio del video invalidi il risultato.
 
 **W03 · implementato.** La cache controlla la radice e le sottocartelle results, refs e speech anche dopo la creazione.
+
+**W06 · implementato.** Verificati recupero dei lavori interrotti, riuso della cache e rilascio del database tra due avvii.

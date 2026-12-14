@@ -34,6 +34,20 @@ def detail(uid: str, request: Request):
     return asset
 
 
+class AssetStream(StreamingResponse):
+    """Chiude il generatore anche quando il browser interrompe la risposta."""
+
+    def __init__(self, chunks, **options):
+        self.chunks = chunks
+        super().__init__(chunks, **options)
+
+    async def stream_response(self, send):
+        try:
+            await super().stream_response(send)
+        finally:
+            self.chunks.close()
+
+
 def bounds(header, size):
     if header is None:
         return 0, size
@@ -79,4 +93,4 @@ def content(uid: str, request: Request):
                     break
                 remaining -= len(data)
                 yield data
-    return StreamingResponse(chunks(), **options)
+    return AssetStream(chunks(), **options)
