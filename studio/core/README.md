@@ -30,3 +30,5 @@ Usare Error.model_validate(exc) per tradurre StudioError in un oggetto serializz
 [Piano di integrazione](../../docs/README.md#integrazione-windows) · da eseguire.
 
 In settings.py proporre `%LOCALAPPDATA%\YTStudio\Cache` e `%LOCALAPPDATA%\YTStudio\Models\ggml-small.bin` come percorsi predefiniti. Mantenere le opzioni esplicite e i valori macOS. Provare profilo con accenti, variabile assente e raccolta su un'altra unità. Rifiutare la sovrapposizione tra raccolta e cache anche tramite una giunzione.
+
+**W02 · implementato.** I valori predefiniti Windows usano LOCALAPPDATA e, se assente, AppData/Local nel profilo.

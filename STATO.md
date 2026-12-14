@@ -4,14 +4,14 @@
 
 ## Windows
 
-**14 dicembre 2026 · branch `win-integr-branch` · W01 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+**14 dicembre 2026 · branch `win-integr-branch` · W02 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
 
-**Prossimo passo · W02.** Riutilizzare `.venv\Scripts\python.exe` e seguire il [piano Windows](docs/README.md#integrazione-windows). Isolare le operazioni POSIX in `studio/library/paths.py`, adattare configurazione e lettura protetta. Riprovare la CLI e gli otto moduli bloccati in W01.
+**Prossimo passo · W03.** Verificare la pubblicazione atomica dei JPEG e proteggere la cache dalle giunzioni NTFS.
 
 | Passo | Oggetto | Stato |
 | --- | --- | --- |
 | W01 | Ambiente e dipendenze | Completato su Windows 11 x64 |
-| W02 | Percorsi e lettura protetta | Da fare |
+| W02 | Percorsi e lettura protetta | Completato su Windows 11 x64 |
 | W03 | Salvataggio JPEG | Da fare |
 | W04 | Video e audio | Da fare |
 | W05 | Modelli e grafica | Da fare |

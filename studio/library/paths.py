@@ -1,4 +1,4 @@
-"""Accesso POSIX relativo a directory aperte, senza seguire link."""
+"""Accesso relativo a directory protette, senza seguire link."""
 import os
 import stat
 from contextlib import contextmanager, ExitStack
@@ -10,11 +10,17 @@ OUTPUT = "images/miniatures"
 FOLDERS = ("uploaded_videos", "videos/screen", "videos/face", "music", OUTPUT)
 CLIPS = ("videos/intro.mp4", "videos/outro.mp4")
 ROOTS = FOLDERS + CLIPS
-DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+if os.name == "nt":
+    from .windows import open_binary, pinned
+else:
+    DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 
 def validate(relative: str) -> None:
     parts = relative.split("/")
+    if os.name == "nt" and any(
+            ":" in p or p.endswith((" ", ".")) or Path(p).is_reserved() for p in parts):
+        raise StudioError(ErrorCode.ACCESS_DENIED, "Nome Windows non consentito.")
     if (any(not p or p.startswith(".") or chr(92) in p or chr(0) in p for p in parts)
             or not (relative in ROOTS or any(relative.startswith(f + "/") for f in FOLDERS))):
         raise StudioError(ErrorCode.ACCESS_DENIED, "Percorso non consentito.")
@@ -42,6 +48,23 @@ def directory(root: Path, relative: str, *, parent=False, create=False):
     elif relative in CLIPS:
         raise StudioError(ErrorCode.INVALID_INPUT, "Cartella richiesta.")
     with filesystem_errors(), ExitStack() as stack:
+        if os.name == "nt":
+            if root.drive.startswith("\\\\"):
+                raise PermissionError
+            # Proteggere anche gli antenati da rinomina e sostituzione.
+            for ancestor in reversed(root.parents):
+                stack.enter_context(pinned(ancestor))
+            folder = stack.enter_context(pinned(root))
+            for part in parts:
+                folder = folder / part
+                if create:
+                    try:
+                        folder.mkdir()
+                    except FileExistsError:
+                        pass
+                stack.enter_context(pinned(folder))
+            yield folder
+            return
         fd = os.open(root, DIR_FLAGS)
         stack.callback(os.close, fd)
         for part in parts:
@@ -55,9 +78,23 @@ def directory(root: Path, relative: str, *, parent=False, create=False):
         yield fd
 
 
-def inspect_at(fd: int, relative: str) -> os.stat_result:
+def open_at(fd: int | Path, relative: str) -> int:
     validate(relative)
-    info = os.stat(relative.split("/")[-1], dir_fd=fd, follow_symlinks=False)
+    name = relative.split("/")[-1]
+    if os.name == "nt":
+        return open_binary(fd / name)
+    return os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+
+
+def inspect_at(fd: int | Path, relative: str) -> os.stat_result:
+    validate(relative)
+    name = relative.split("/")[-1]
+    if os.name == "nt":
+        info = (fd / name).lstat()
+        if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise StudioError(ErrorCode.ACCESS_DENIED, "Collegamento non consentito.")
+    else:
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
     folder = stat.S_ISDIR(info.st_mode)
     if (not (folder or stat.S_ISREG(info.st_mode)) or
             (relative in FOLDERS and not folder) or (relative in CLIPS and folder)):

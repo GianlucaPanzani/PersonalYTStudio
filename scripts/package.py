@@ -58,6 +58,7 @@ studio/library/README.md
 studio/library/__init__.py
 studio/library/catalog.py
 studio/library/paths.py
+studio/library/windows.py
 studio/library/writer.py
 studio/llm/README.md
 studio/llm/__init__.py

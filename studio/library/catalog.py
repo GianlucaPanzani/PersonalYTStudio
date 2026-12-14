@@ -11,7 +11,7 @@ from threading import RLock
 from pydantic import BaseModel
 
 from studio.core import Asset, ErrorCode, Kind, Settings, StudioError
-from .paths import ROOTS, directory, inspect_at
+from .paths import ROOTS, directory, inspect_at, open_at
 
 EXTENSIONS = {
     Kind.VIDEO: {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"},
@@ -27,7 +27,9 @@ class Location(BaseModel):
 
 
 def version(path: str, info: os.stat_result) -> str:
-    fields = (path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_dev, info.st_ino)
+    # Su Windows stat e fstat attribuiscono significati diversi a st_ctime.
+    stamp = info.st_birthtime_ns if os.name == "nt" else info.st_ctime_ns
+    fields = (path, info.st_size, info.st_mtime_ns, stamp, info.st_dev, info.st_ino)
     return sha256(repr(fields).encode()).hexdigest()
 
 
@@ -106,8 +108,7 @@ class Catalog:
             raise StudioError(ErrorCode.INVALID_INPUT, "Seleziona un file.")
         path = asset.relative_path
         with directory(self.root, path, parent=True) as fd:
-            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            handle = os.open(Path(path).name, flags, dir_fd=fd)
+            handle = open_at(fd, path)
             with os.fdopen(handle, "rb") as stream:
                 info = os.fstat(stream.fileno())
                 if not stat.S_ISREG(info.st_mode) or version(path, info) != asset.version:

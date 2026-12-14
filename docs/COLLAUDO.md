@@ -2,14 +2,15 @@
 
 ## Collaudo Windows
 
-[Piano Windows](README.md#integrazione-windows) · W01 completato.
+[Piano Windows](README.md#integrazione-windows) · W02 completato.
 
 **14 dicembre 2026 · verifica preliminare.** Windows 11 x64, build 22631, progetto su NTFS. La [simulazione di pip](FATTIBILITA.md#dipendenze-per-windows) con Python 3.11.9 e destinazione 3.12 è riuscita. FFmpeg, ffprobe, whisper-cli e Ollama non risultano nel PATH della sessione. Nessuna installazione o prova dell'applicazione.
 
 | Prova da registrare | Evidenza richiesta | Stato |
 | --- | --- | --- |
 | W01 | [Installazione locale](../scripts/README.md#w01) e primo esito di pytest | Completato |
-| W02–W03 | Lettura protetta e conflitto JPEG | Da eseguire |
+| W02 | Lettura protetta | Completato |
+| W03 | Conflitto JPEG | Da eseguire |
 | W04–W05 | Codec, modelli, durate, memoria e qualità su parlato italiano | Da eseguire |
 | W06–W07 | Browser, riavvio, prova offline e avvio da un percorso con spazi | Da eseguire |
 | W08 | Test superati, falliti e saltati per Windows, Linux e macOS. Hash degli originali prima e dopo | Da eseguire |
@@ -19,6 +20,8 @@
 `python -m studio --version` e la raccolta dei test si fermano in `studio/library/paths.py` alla riga 13. Windows non espone `os.O_DIRECTORY`. Sono coinvolti API, CLI, prova integrata, lavori, catalogo, media, trascrizione e miniature. Riprendere in W02.
 
 Con `--continue-on-collection-errors` risultano 44 test superati, 4 saltati (due Bash, browser e ZIP facoltativo), 8 errori di raccolta e un avviso di deprecazione del plugin AnyIO. Nessun archivio generato. Le prove seguenti riguardano il collaudo precedente.
+
+**W02 · 14 dicembre 2026.** `python -m studio --version` restituisce 0.14.0. Raccolta completa ripristinata. Su core e lettura del catalogo 36 prove superate, una saltata per privilegi sui link simbolici. Verificati giunzioni NTFS, rinomina bloccata e impronta. Quattro prove di scrittura rinviate a W03.
 
 ## Cosa è stato provato
 

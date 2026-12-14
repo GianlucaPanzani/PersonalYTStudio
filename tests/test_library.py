@@ -1,4 +1,5 @@
 import hashlib
+import os
 import io
 from concurrent.futures import ThreadPoolExecutor
 
@@ -79,16 +80,25 @@ def test_hash_and_changes(catalog):
     assert catalog.content_hash(asset.id) == hashlib.sha256(data).hexdigest()
 
 
+def symlink(link, target):
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Creazione di link simbolici non autorizzata")
+        raise
+
+
 def test_symlinks(catalog, tmp_path):
     asset = clip(catalog)
     victim = catalog.root / asset.relative_path
     victim.unlink()
-    victim.symlink_to(tmp_path / "external")
+    symlink(victim, tmp_path / "external")
     assert not catalog.list_children(find(catalog, "videos/screen").id)
     with pytest.raises(StudioError):
         with catalog.open_file(asset.id):
             pytest.fail()
-    (catalog.root / "images").symlink_to(tmp_path)
+    symlink(catalog.root / "images", tmp_path)
     with pytest.raises(StudioError):
         ThumbnailWriter(catalog).save(clip(catalog, "face"), jpeg(), create_dirs=True)
     assert not (tmp_path / "miniatures").exists()
@@ -134,7 +144,7 @@ def test_output_link(catalog, tmp_path):
     target.write_bytes(b"keep")
     folder = catalog.root / "images/miniatures"
     folder.mkdir(parents=True)
-    (folder / "Caffè.01.jpg").symlink_to(target)
+    symlink(folder / "Caffè.01.jpg", target)
     with pytest.raises(StudioError):
         ThumbnailWriter(catalog).save(clip(catalog), jpeg())
     assert target.read_bytes() == b"keep"
@@ -162,3 +172,30 @@ def test_permission_failure(catalog, monkeypatch):
         ThumbnailWriter(catalog).save(clip(catalog), jpeg(), create_dirs=True)
     assert err.value.code == ErrorCode.ACCESS_DENIED
     assert not list((catalog.root / "images/miniatures").iterdir())
+
+
+@pytest.mark.skipif(os.name != "nt", reason="NTFS")
+def test_windows_paths(catalog, tmp_path):
+    import _winapi
+    from studio.library.paths import validate
+
+    for name in ("con.txt", "a:stream", "x.", "x ", "C:/path", "NUL"):
+        with pytest.raises(StudioError):
+            validate("music/" + name)
+
+    item = clip(catalog)
+    folder = catalog.root / "videos/screen"
+    with catalog.open_file(item.id, item.version) as stream:
+        assert stream.read() == b"sample"
+        with pytest.raises(PermissionError):
+            folder.rename(folder.with_name("old"))
+    folder.rename(folder.with_name("old"))
+    _winapi.CreateJunction(str(tmp_path), str(folder))
+    with pytest.raises(StudioError):
+        with catalog.open_file(item.id):
+            pytest.fail()
+    assert "videos/screen" not in {a.relative_path for a in catalog.list_children()}
+    _winapi.CreateJunction(str(tmp_path), str(catalog.root / "images"))
+    with pytest.raises(StudioError):
+        ThumbnailWriter(catalog).save(clip(catalog, "face"), jpeg(), create_dirs=True)
+    assert not (tmp_path / "miniatures").exists()

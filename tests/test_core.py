@@ -107,3 +107,16 @@ def test_candidate():
     candidate["asset_id"] = "v2"
     with pytest.raises(ValidationError):
         Job(**data)
+
+
+def test_windows_defaults(tmp_path, monkeypatch):
+    monkeypatch.setattr("studio.core.settings.sys.platform", "win32")
+    root = tmp_path / "YT"
+    root.mkdir()
+    base = tmp_path / "Dati utente è"
+    monkeypatch.setenv("LOCALAPPDATA", str(base))
+    settings = Settings(yt_root=root)
+    assert settings.cache_base == base / "YTStudio/Cache"
+    assert settings.whisper_model == base / "YTStudio/Models/ggml-small.bin"
+    monkeypatch.delenv("LOCALAPPDATA")
+    assert Settings(yt_root=root).cache_base == (Path.home() / "AppData/Local/YTStudio/Cache").resolve()

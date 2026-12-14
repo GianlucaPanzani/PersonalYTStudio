@@ -10,7 +10,20 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 from .errors import ErrorCode, StudioError
 
 
+def local_data() -> Path:
+    base = os.environ.get("LOCALAPPDATA")
+    return (Path(base) if base else Path.home() / "AppData/Local") / "YTStudio"
+
+
+def default_model() -> Path:
+    if sys.platform == "win32":
+        return local_data() / "Models/ggml-small.bin"
+    return Path("~/.local/share/YTStudio/models/ggml-small.bin")
+
+
 def default_cache() -> Path:
+    if sys.platform == "win32":
+        return local_data() / "Cache"
     base = "Library/Caches" if sys.platform == "darwin" else ".cache"
     return Path.home() / base / "YTStudio"
 
@@ -22,7 +35,7 @@ class Settings(BaseModel):
     language: str = Field(default="it", pattern=r"^[a-z]{2,3}$")
     ollama_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
     ollama_model: str = Field(default="qwen3:4b", min_length=1)
-    whisper_model: Path = Path("~/.local/share/YTStudio/models/ggml-small.bin")
+    whisper_model: Path = Field(default_factory=default_model)
 
     @field_validator("yt_root")
     @classmethod
@@ -58,7 +71,7 @@ class Settings(BaseModel):
     def separate_cache(self) -> Self:
         cache = self.cache_dir.resolve()
         if (cache.is_relative_to(self.yt_root) or self.yt_root.is_relative_to(cache)
-                or self.cache_dir.is_symlink()
+                or self.cache_dir.is_symlink() or self.cache_dir.is_junction()
                 or any(p.exists() and not p.is_dir() for p in (self.cache_base, cache))):
             raise ValueError("La cache deve essere separata dalla raccolta YT.")
         return self
