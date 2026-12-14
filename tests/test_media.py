@@ -113,3 +113,10 @@ def test_media_release(make_video):
             with pytest.raises(PermissionError):
                 path.rename(path.with_suffix(".old"))
     path.rename(path.with_suffix(".old"))
+
+
+def test_streamed_progress():
+    lines = []
+    run([sys.executable, "-c", "import sys; print('progress = 42%', file=sys.stderr)"],
+        on_stderr=lines.append)
+    assert [line.strip() for line in lines] == [b"progress = 42%"]

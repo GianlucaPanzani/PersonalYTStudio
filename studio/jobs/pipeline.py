@@ -72,7 +72,9 @@ class Pipeline:
                 video = probe(self.catalog, asset, cancel=cancel)
                 if req.task == Task.EDITORIAL:
                     stage("trascrizione")
-                    transcript = self.speech.transcribe(asset, language=req.language, cancel=cancel)
+                    transcript = self.speech.transcribe(
+                        asset, language=req.language, cancel=cancel,
+                        progress=lambda value: stage("trascrizione", value))
                     check_cancel(cancel)
                     if not transcript.segments:
                         raise StudioError(ErrorCode.NO_SPEECH, "Nessun parlato attendibile.")

@@ -30,7 +30,9 @@ function status(){
   $('generate').disabled=!health?.features.editorial
   $('make').disabled=!health?.features.thumbnails
   $('running').hidden=!busy
-  $('stage').textContent='In corso · '+(current?.job?.stage||'preparazione')
+  const job=current?.job
+  const percent=job?.stage==='trascrizione' && job.progress!=null?' · '+Math.round(job.progress*100)+'%':''
+  $('stage').textContent='In corso · '+(job?.stage||'preparazione')+percent
   $('cancel').disabled=!current?.job
   $('draftState').textContent=current?.dirty?'Bozza in memoria':''
   const note=current?.error||(!video?'Seleziona un video per iniziare.':

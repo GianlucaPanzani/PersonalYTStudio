@@ -34,11 +34,21 @@ def _regions(wav, total, cancel):
         yield begin, end
 
 
-def blocks(path, tmp, engine, language, seconds, overlap, cancel):
+def blocks(path, tmp, engine, language, seconds, overlap, cancel, progress=None):
     with wave.open(str(path), "rb") as wav:
         if wav.getparams()[:3] != (1, 2, 16000):
             raise StudioError(ErrorCode.INVALID_INPUT, "Formato audio inatteso.")
         total = wav.getnframes()
+        last = -1
+
+        def report(samples):
+            nonlocal last
+            percent = min(99, int(samples * 100 / max(total, 1)))
+            if progress and percent > last:
+                progress(percent / 100)
+                last = percent
+
+        report(0)
         for begin, stop in _regions(wav, total, cancel):
             pos = begin
             while pos < stop:
@@ -55,7 +65,12 @@ def blocks(path, tmp, engine, language, seconds, overlap, cancel):
                         if not audible:
                             audible = any(abs(x) > 65 for x in array("h", data))
                         out.writeframesraw(data)
-                rows = engine.decode(part, language, cancel) if audible else []
+                report(pos)
+                options = {}
+                if progress:
+                    options["progress"] = lambda fraction: report(pos + fraction * size)
+                rows = engine.decode(part, language, cancel, **options) if audible else []
+                report(pos + size)
                 part.unlink()
                 part.with_suffix(".json").unlink(missing_ok=True)
                 yield pos // 16, size // 16, rows
@@ -74,7 +89,7 @@ class SpeechService:
         self.seconds = seconds
         self.overlap = overlap
 
-    def transcribe(self, asset, *, track_index=None, language=None, cancel=None):
+    def transcribe(self, asset, *, track_index=None, language=None, cancel=None, progress=None):
         lang = language or self.settings.language
         if not lang.isalpha() or not 2 <= len(lang) <= 3:
             raise StudioError(ErrorCode.INVALID_INPUT, "Lingua non valida.")
@@ -98,12 +113,14 @@ class SpeechService:
                 try:
                     cached = Transcript.model_validate_json(target.read_bytes())
                     if cached.version == asset.version:
+                        if progress:
+                            progress(1.0)
                         return cached.model_copy(update={"asset_id": asset.id})
                 except (ValueError, OSError):
                     pass
             with workspace(root) as tmp:
                 with extract_audio(self.catalog, video, tmp, track_index=index, cancel=cancel) as audio:
-                    chunks = blocks(audio.path, tmp, self.engine, lang, self.seconds, self.overlap, cancel)
+                    chunks = blocks(audio.path, tmp, self.engine, lang, self.seconds, self.overlap, cancel, progress)
                     segments, warnings = normalize(chunks, audio.track.offset_ms, video.duration_ms)
                 if len(video.tracks) > 1:
                     warnings.append(f"Usata traccia audio con indice {index}.")
@@ -113,4 +130,6 @@ class SpeechService:
                 staged = tmp / "result.json"
                 staged.write_text(result.model_dump_json(), encoding="utf-8")
                 os.replace(staged, target)
+                if progress:
+                    progress(1.0)
                 return result

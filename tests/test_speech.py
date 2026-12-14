@@ -164,3 +164,39 @@ def test_interrupted_decode_releases_files(setup_video):
         SpeechService(settings, cat, engine=Interrupted()).transcribe(asset)
     assert err.value.code == ErrorCode.INTERRUPTED
     assert not list((settings.cache_dir / "speech").iterdir())
+
+
+def test_progress_across_overlaps_and_cache(setup_video):
+    settings, cat, asset = setup_video()
+
+    class Reporting(Engine):
+        def decode(self, path, language, cancel, *, progress):
+            for value in (0, .5, .99):
+                progress(value)
+            return super().decode(path, language, cancel)
+
+    service = SpeechService(settings, cat, engine=Reporting(), seconds=2, overlap=1)
+    values = []
+    service.transcribe(asset, progress=values.append)
+    assert values == sorted(set(values))
+    assert values[0] == 0 and values[-1] == 1
+    assert .25 in values and .75 in values
+    values.clear()
+    service.transcribe(asset, progress=values.append)
+    assert values == [1.0]
+
+
+def test_whisper_percentage(tmp_path, monkeypatch):
+    weights = tmp_path / "small.bin"
+    weights.touch()
+    values = []
+
+    def simulate(args, **options):
+        assert "-pp" in args and "-np" not in args
+        for line in (b"init", b"progress = 42%", b"progress = 117%"):
+            options["on_stderr"](line)
+        (tmp_path / "test.json").write_text('{"transcription":[]}')
+
+    monkeypatch.setattr("studio.speech.whisper.run", simulate)
+    WhisperCLI(weights).decode(tmp_path / "test.wav", "it", progress=values.append)
+    assert values == [.42, .99]

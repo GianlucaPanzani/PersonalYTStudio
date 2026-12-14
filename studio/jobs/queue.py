@@ -38,12 +38,12 @@ class Jobs:
             return job
 
     def _execute(self, uid, req, cancel):
-        def stage(name):
+        def stage(name, progress=None):
             with self.lock:
                 if cancel.is_set():
                     raise StudioError(ErrorCode.INTERRUPTED, "Annullato.")
                 job = self.status(uid)
-                job.state, job.stage = State.RUNNING, name
+                job.state, job.stage, job.progress = State.RUNNING, name, progress
                 self.store.put(job)
         try:
             stage("avvio")
