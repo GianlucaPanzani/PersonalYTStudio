@@ -43,14 +43,11 @@ def run(args, *, timeout=60, cancel=None, pass_fds=()):
 
 
 def media_command(catalog, asset, *, probe=False, before=(), after=(), **options):
-    with catalog.open_file(asset.id, asset.version) as stream:
-        fd = stream.fileno()
+    with catalog.media_input(asset.id, asset.version) as (source, descriptors):
         args = ["ffprobe" if probe else "ffmpeg", "-v", "error", "-protocol_whitelist",
                 "file", "-format_whitelist", "mov,matroska,avi,flv,mpegts,mpeg,ogg,wav,mp3,flac,aac",
-                *before, "-i", f"/dev/fd/{fd}", *after]
-        output = run(args, pass_fds=(fd,), **options)
-    catalog.get_asset(asset.id, asset.version)
-    return output
+                *before, "-i", source, *after]
+        return run(args, pass_fds=descriptors, **options)
 
 
 @contextmanager

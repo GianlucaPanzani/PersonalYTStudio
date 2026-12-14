@@ -4,16 +4,16 @@
 
 ## Windows
 
-**14 dicembre 2026 · branch `win-integr-branch` · W03 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+**14 dicembre 2026 · branch `win-integr-branch` · W04 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
 
-**Prossimo passo · W04.** Verificare FFmpeg e ffprobe su un video sintetico e adattare il passaggio del file protetto.
+**Prossimo passo · W05.** Verificare trascrizione, testi automatici, font e risultati senza modelli.
 
 | Passo | Oggetto | Stato |
 | --- | --- | --- |
 | W01 | Ambiente e dipendenze | Completato su Windows 11 x64 |
 | W02 | Percorsi e lettura protetta | Completato su Windows 11 x64 |
 | W03 | Salvataggio JPEG | Completato su Windows 11 x64 |
-| W04 | Video e audio | Da fare |
+| W04 | Video e audio | Completato su Windows 11 x64 |
 | W05 | Modelli e grafica | Da fare |
 | W06 | Servizio e browser | Da fare |
 | W07 | Installazione e avvio PowerShell | Da fare |

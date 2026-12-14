@@ -22,7 +22,7 @@ def make_video(tmp_path):
     cat = Catalog(Settings(yt_root=tmp_path / "YT"))
 
     def make(source="testsrc=size=160x90:rate=10:duration=2", *, audio=False, rotate=False):
-        path = folder / "test.mp4"
+        path = folder / "Prova caffè 01.mp4"
         args = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", source]
         if audio:
             args += ["-itsoffset", "0.5", "-f", "lavfi", "-i", "sine=duration=1",
@@ -97,3 +97,19 @@ def test_playlist(tmp_path):
     cat = Catalog(Settings(yt_root=tmp_path))
     with pytest.raises(StudioError):
         probe(cat, cat.list_children(cat.list_children()[0].id)[0])
+
+
+def test_media_release(make_video):
+    cat, video = make_video()
+    path = cat.root / video.asset.relative_path
+    flag = Event()
+    flag.set()
+    with pytest.raises(StudioError) as err:
+        frame_at(cat, video, 100, cancel=flag)
+    assert err.value.code == ErrorCode.INTERRUPTED
+    if sys.platform == "win32":
+        with cat.media_input(video.asset.id, video.asset.version) as (source, fds):
+            assert source == str(path) and not fds
+            with pytest.raises(PermissionError):
+                path.rename(path.with_suffix(".old"))
+    path.rename(path.with_suffix(".old"))

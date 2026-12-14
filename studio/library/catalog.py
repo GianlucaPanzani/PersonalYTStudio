@@ -115,6 +115,19 @@ class Catalog:
                     raise StudioError(ErrorCode.ASSET_CHANGED, "File modificato durante l'apertura.")
                 yield stream
 
+    @contextmanager
+    def media_input(self, asset_id: str, expected_version: str):
+        """Mantiene il file verificato aperto per tutta la durata del processo."""
+        asset = self.get_asset(asset_id, expected_version)
+        with self.open_file(asset.id, asset.version) as stream:
+            if os.name == "nt":
+                # L'handle consente solo altre letture e blocca la sostituzione.
+                yield str(self.root / asset.relative_path), ()
+            else:
+                fd = stream.fileno()
+                yield f"/dev/fd/{fd}", (fd,)
+        self.get_asset(asset.id, asset.version)
+
     def content_hash(self, asset_id: str, expected_version: str | None = None, *, cancel=None) -> str:
         asset = self.get_asset(asset_id, expected_version)
         digest = sha256()

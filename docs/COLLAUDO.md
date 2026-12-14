@@ -2,7 +2,7 @@
 
 ## Collaudo Windows
 
-[Piano Windows](README.md#integrazione-windows) · W03 completato.
+[Piano Windows](README.md#integrazione-windows) · W04 completato.
 
 **14 dicembre 2026 · verifica preliminare.** Windows 11 x64, build 22631, progetto su NTFS. La [simulazione di pip](FATTIBILITA.md#dipendenze-per-windows) con Python 3.11.9 e destinazione 3.12 è riuscita. FFmpeg, ffprobe, whisper-cli e Ollama non risultano nel PATH della sessione. Nessuna installazione o prova dell'applicazione.
 
@@ -11,7 +11,8 @@
 | W01 | [Installazione locale](../scripts/README.md#w01) e primo esito di pytest | Completato |
 | W02 | Lettura protetta | Completato |
 | W03 | Conflitto JPEG | Completato |
-| W04–W05 | Codec, modelli, durate, memoria e qualità su parlato italiano | Da eseguire |
+| W04 | Codec e tempi dei media | Completato |
+| W05 | Modelli e qualità su parlato italiano | Da eseguire |
 | W06–W07 | Browser, riavvio, prova offline e avvio da un percorso con spazi | Da eseguire |
 | W08 | Test superati, falliti e saltati per Windows, Linux e macOS. Hash degli originali prima e dopo | Da eseguire |
 
@@ -24,6 +25,8 @@ Con `--continue-on-collection-errors` risultano 44 test superati, 4 saltati (due
 **W02 · 14 dicembre 2026.** `python -m studio --version` restituisce 0.14.0. Raccolta completa ripristinata. Su core e lettura del catalogo 36 prove superate, una saltata per privilegi sui link simbolici. Verificati giunzioni NTFS, rinomina bloccata e impronta. Quattro prove di scrittura rinviate a W03.
 
 **W03 · 14 dicembre 2026.** `pytest -q tests/test_library.py tests/test_jobs.py` con temporanei in `.cache` su NTFS ha superato 22 prove. Due prove saltate per privilegi sui link simbolici. Verificati conflitto tra maiuscole, accessi concorrenti, destinazione aperta, pulizia e giunzione nella cache.
+
+**W04 · 14 dicembre 2026.** FFmpeg e ffprobe 9.1 su Windows. `pytest -q tests/test_media.py tests/test_speech.py tests/test_end_to_end.py` ha superato 26 prove su clip sintetiche, compresi ricerca verso la fine, rotazione, audio ritardato e rilascio del file. Due prove facoltative con modelli rinviate a W05.
 
 ## Cosa è stato provato
 
