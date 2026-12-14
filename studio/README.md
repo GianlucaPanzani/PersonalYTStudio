@@ -26,3 +26,5 @@ La diagnostica conferma la presenza degli eseguibili e dei pesi e la risposta di
 In W02 verificare `python -m studio --version` dopo aver isolato gli import POSIX. In W06 eseguire `doctor` e `serve` sulla stessa raccolta temporanea con spazi nel nome. Controllare in diagnostics.py la ricerca degli eseguibili e le indicazioni sui componenti mancanti. Verificare ascolto locale, arresto con Ctrl+C e riuso della porta 8765.
 
 **W06 · implementato.** La porta 8765 è riservata in esclusiva su Windows. La prova CLI avvia e arresta due volte il servizio e controlla che il database sia rinominabile.
+
+**W08 · arresto del server.** Su Windows asyncio usa SelectorEventLoop per gestire le connessioni HTTP interrotte da WebKit. Il percorso di avvio POSIX resta affidato a Uvicorn. Verificati chiusura e riavvio sulla porta 8765.

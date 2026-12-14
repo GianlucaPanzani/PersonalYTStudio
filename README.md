@@ -6,7 +6,7 @@ YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apr
 
 ## Primo avvio su Windows
 
-Da PowerShell entra nella cartella del progetto. Su questo PC l'ambiente è già pronto. Per una copia nuova servono Python 3.12 x64 e, per i video, FFmpeg e ffprobe. Vedi [componenti e modelli](scripts/README.md#w07). I comandi usano RemoteSigned per la singola esecuzione.
+Verificato su Windows 11 x64 e disco locale NTFS con Edge, Chromium e WebKit. Da PowerShell entra nella cartella del progetto. Su questo PC l'ambiente è già pronto. Per una copia nuova servono Python 3.12 x64 e, per i video, FFmpeg e ffprobe. Vedi [componenti e modelli](scripts/README.md#w07). I comandi usano RemoteSigned per la singola esecuzione.
 
 1. Controlla gli strumenti. Esegui setup alla prima installazione o dopo un aggiornamento delle dipendenze.
 

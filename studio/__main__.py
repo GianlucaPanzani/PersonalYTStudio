@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import json
 import socket
 import sqlite3
@@ -30,7 +31,13 @@ def serve(settings):
                                 lifespan="on", ws="none")
         server = uvicorn.Server(config)
         print("YT Studio su http://127.0.0.1:8765 · Ctrl+C per uscire", flush=True)
-        server.run(sockets=[listener])
+        if sys.platform == "win32":
+            # Con Proactor i reset delle connessioni video di WebKit possono
+            # lasciare trasporti aperti durante server.wait_closed().
+            with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+                runner.run(server.serve(sockets=[listener]))
+        else:
+            server.run(sockets=[listener])
         return 0 if server.started else 1
 
 

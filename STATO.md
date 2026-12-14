@@ -4,9 +4,9 @@
 
 ## Windows
 
-**14 dicembre 2026 · branch `win-integr-branch` · W07 completato.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
+**14 dicembre 2026 · branch `win-integr-branch` · W08 completato su Windows.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
 
-**Prossimo passo · W08.** Eseguire la suite Windows e il collaudo con campioni autorizzati. Distinguere le prove native e quelle mancanti.
+**Verifiche residue.** Ripetere la suite su macOS e Linux, provare link simbolici con i privilegi necessari e misurare il parlato naturale. Per avviare questa copia seguire il [README](README.md#primo-avvio-su-windows). Tempi e limiti nel [collaudo W08](docs/COLLAUDO.md#w08).
 
 | Passo | Oggetto | Stato |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 | W05 | Modelli e grafica | Completato su Windows 11 x64 |
 | W06 | Servizio e browser | Completato su Windows 11 x64 |
 | W07 | Installazione e avvio PowerShell | Completato su Windows 11 x64 |
-| W08 | Collaudo nativo e regressioni | Da fare |
+| W08 | Collaudo nativo e regressioni | Windows completato. macOS e Linux da ripetere |
 
 Per ogni consegna Windows completare un solo passo con le relative prove. Aggiornare la riga, le guide interessate e il [registro di collaudo](docs/COLLAUDO.md#collaudo-windows). Segnalare gli eventuali blocchi prima di modificare altri file o iniziare il passo successivo.
 

@@ -23,7 +23,7 @@ Cambiare il testo della copertina rigenera solo le varianti. Cambiare il modello
 
 ## Integrazione Windows
 
-**Piano da implementare.** Per le prime prove si propone un PC Windows 11 x64 con CPython 3.12, PowerShell e raccolta locale NTFS. Verificare a parte altri volumi e condivisioni di rete prima di dichiararli compatibili. Conservare il percorso macOS e le prove Linux. Vedi [dipendenze](FATTIBILITA.md#dipendenze-per-windows) e [avanzamento](../STATO.md#windows).
+**W01–W08 · implementazione e collaudo Windows.** Le prove sono state eseguite su un PC Windows 11 x64 con CPython 3.12, PowerShell e raccolta locale NTFS. Verificare a parte altri volumi e condivisioni di rete prima di dichiararli compatibili. Conservare il percorso macOS e le prove Linux. Vedi [dipendenze](FATTIBILITA.md#dipendenze-per-windows) e [avanzamento](../STATO.md#windows).
 
 | Passo | Dopo | Intervento | Risultato verificabile |
 | --- | --- | --- | --- |

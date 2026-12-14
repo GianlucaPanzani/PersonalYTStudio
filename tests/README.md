@@ -66,13 +66,16 @@ Per ogni durata usare un video autorizzato diverso, con parlato e fotogrammi nit
 
 ## Windows · W01–W08
 
-[Piano di integrazione](../docs/README.md#integrazione-windows) · [esiti W01–W06](../docs/COLLAUDO.md#collaudo-windows).
+[Piano di integrazione](../docs/README.md#integrazione-windows) · [esiti W01–W08](../docs/COLLAUDO.md#collaudo-windows).
 
 Da W01 test_scripts.py esegue le prove Bash solo su sistemi POSIX con Bash. La prova dello ZIP richiede una scelta esplicita. Per ogni passo eseguire i test del modulo e annotare i casi saltati. In test_library.py distinguere permessi per i link simbolici e prove con giunzioni NTFS. In test_cli.py controllare la chiusura del server anche su Windows.
 
-In W08 partire dalla cartella del progetto usata in W07. Dopo l'installazione del gruppo dev, eseguire da PowerShell le prove previste.
+Per ripetere W08 eseguire setup.ps1 con `-Dev`. Usare un terminale PowerShell nella cartella del progetto. Per i test che chiamano direttamente Python occorre rendere visibili ffmpeg, ffprobe e whisper-cli nel PATH della sessione. Nella copia di prova il primo comando carica le funzioni di windows.ps1. Con la policy Restricted aprire prima una sessione dedicata con `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned`.
 
 ```powershell
+. .\scripts\windows.ps1
+$env:PATH = Get-StudioPath
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $PWD ".cache\browsers"
 $python = ".\.venv\Scripts\python.exe"
 & $python -m pytest -q -rs
 & $python -m playwright install chromium webkit
@@ -88,3 +91,21 @@ Per le prove reali impostare con `$env:` le variabili delle prove Whisper e di f
 **W06 · implementato.** conftest.py avvia un server locale e simula Ctrl+C nel figlio su Windows. Per Edge usare `YT_BROWSER=chromium` e `YT_BROWSER_BIN` con il percorso di msedge.exe. Il test intercetta la scrittura degli appunti senza modificare quelli di sistema.
 
 **W07 · implementato.** Per ripetere la doppia installazione imposta `YT_TEST_WHEELS` con il percorso di una cartella di wheel per il lock e il gruppo dev. Il test usa una copia temporanea e disabilita gli indici pip.
+
+### Campioni sintetici W08
+
+Con FFmpeg nel PATH, una voce italiana di Windows e Ollama locale già avviato, scegli una destinazione nuova. Indica in `YT_TEST_MODEL` il file Whisper Small presente sul PC. Il generatore usa cinque frasi identiche con intervalli diversi nei due video. Non legge la raccolta personale.
+
+```powershell
+$campioni = Join-Path $PWD (".cache\W08-" + [guid]::NewGuid())
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tests\windows_samples.ps1 $campioni
+$env:YT_TEST_MODEL = (Resolve-Path .cache\ggml-small.bin).Path
+foreach ($minuti in 5,30) {
+    $env:YT_E2E_VIDEO = Join-Path $campioni "Prova $minuti minuti.mp4"
+    $env:YT_E2E_STARTS = (0..4 | ForEach-Object { $_ * 12 * $minuti }) -join ','
+    & $python -m pytest -q -s tests/test_end_to_end.py -k local_pipeline
+}
+Remove-Item Env:YT_E2E_VIDEO, Env:YT_E2E_STARTS
+```
+
+Per confrontare le prestazioni, eseguire un filmato alla volta, scaricare Qwen3 dalla memoria fra i due avvii e tenere separate le prove dei browser. Il collaudo sintetico misura il riconoscimento su frasi distanziate. Restano da valutare il parlato continuo e la revisione editoriale.

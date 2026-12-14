@@ -2,7 +2,7 @@
 
 ## Collaudo Windows
 
-[Piano Windows](README.md#integrazione-windows) · W07 completato.
+[Piano Windows](README.md#integrazione-windows) · W08 completato su Windows 11 x64.
 
 **14 dicembre 2026 · verifica preliminare.** Windows 11 x64, build 22631, progetto su NTFS. La [simulazione di pip](FATTIBILITA.md#dipendenze-per-windows) con Python 3.11.9 e destinazione 3.12 è riuscita. FFmpeg, ffprobe, whisper-cli e Ollama non risultano nel PATH della sessione. Nessuna installazione o prova dell'applicazione.
 
@@ -12,10 +12,10 @@
 | W02 | Lettura protetta | Completato |
 | W03 | Conflitto JPEG | Completato |
 | W04 | Codec e tempi dei media | Completato |
-| W05 | Modelli e parlato sintetico italiano | Completato. Parlato naturale in W08 |
+| W05 | Modelli e parlato sintetico italiano | Completato. Parlato naturale da verificare |
 | W06 | Edge, API e riavvio | Completato su Windows 11 |
 | W07 | Installazione offline e avvio da un percorso con spazi | Completato |
-| W08 | Test superati, falliti e saltati per Windows, Linux e macOS. Hash degli originali prima e dopo | Da eseguire |
+| W08 | [Suite e integrità dei video](#w08) | Windows completato. Altri sistemi da verificare |
 
 **W01 · 14 dicembre 2026.** CPython 3.12.16 x64, pip 26.3.1, pytest 9.2.0 e Playwright 1.66.0. Installazione modificabile di ytstudio-local 0.14.0 riuscita. `pip check` non segnala dipendenze mancanti o incompatibili.
 
@@ -35,7 +35,28 @@ Con `--continue-on-collection-errors` risultano 44 test superati, 4 saltati (due
 
 **W07 · 14 dicembre 2026.** PowerShell 5.1 su NTFS. Tre prove Windows superate in test_scripts.py, compresa doppia installazione con `-Dev`, `PIP_NO_INDEX=1` e wheel locali in una nuova copia con spazi e accenti. Due avvii da cartella esterna, API health raggiungibile senza modelli e arresto con Ctrl+Break. `models.ps1 all` ha verificato entrambe le impronte locali. Download iniziale e ripresa di rete via PowerShell ancora da collaudare.
 
-## Cosa è stato provato
+### W08
+
+**14 dicembre 2026 · Windows 11 x64, NTFS.** La suite con Edge, Whisper e installazione offline da wheel ha superato 133 prove in 77,74 s, senza errori. Sei prove saltate nel comando principale. Due richiedono POSIX, due la creazione di link simbolici vietata al profilo corrente, una l'esportazione ZIP facoltativa e una la pipeline con Ollama, superata separatamente su entrambi i campioni. Verificate le giunzioni NTFS e la sintassi dei quattro script Bash con Git per Windows.
+
+Al primo tentativo WebKit ha interrotto connessioni video lasciando il server in attesa alla chiusura. Dopo la selezione di SelectorEventLoop su Windows sono passate le prove con WebKit e Chromium di Playwright e con Edge. Il server ha rilasciato la porta. Con `models.ps1 serve` e `start.ps1` la diagnostica ha confermato catalogo, miniature, salvataggio, trascrizione e testi.
+
+| Campione | Trascrizione | Testi inclusa trascrizione | Testi da cache | Miniature | Miniature da cache |
+| --- | --- | --- | --- | --- | --- |
+| 5 minuti | 15,14 s | 88,41 s | 0,55 s | 1,95 s | 0,70 s |
+| 30 minuti | 15,48 s | 88,06 s | 0,59 s | 1,91 s | 0,69 s |
+
+I [filmati sintetici](../tests/README.md#campioni-sintetici-w08) contengono le stesse cinque frasi di Microsoft Elsa a distanza di 60 e 360 secondi. Le lunghe pause digitali sono escluse dal riconoscimento. I tempi non sono rappresentativi del parlato continuo. In entrambe le prove i cinque inizi coincidono con gli intervalli previsti. Alcune etichette derivate dalle pause sono lunghe e il riepilogo omette la parte finale sull'esportazione. Rivedere i testi prima della pubblicazione.
+
+Whisper Small e Qwen3 4B sono stati eseguiti localmente, con cloud disabilitato. La cache applicativa ha occupato rispettivamente 2.322.935 e 2.256.754 byte. I picchi di memoria residente osservati sui singoli processi sono circa 0,75 GiB per whisper-cli e 2,50 GiB per llama-server. Sono misure parziali, escluse la memoria video e le altre componenti. SHA-256 invariati per video e copie. Riaperti i JPEG 3840 × 2160 e verificati conflitto e pulizia. Superate anche le prove senza audio e con silenzio.
+
+| Sistema | Verifiche residue |
+| --- | --- |
+| Windows | Parlato naturale, tempo di correzione, appunti di sistema, download dei pesi da zero e ripresa interrotta. La rete non è stata discollegata fisicamente |
+| macOS | Nessun dispositivo disponibile. Ripetere la suite e verificare Safari, font e volumi esterni |
+| Linux | Nessuna distribuzione attiva nella sessione. Ripetere la suite sulle modifiche Windows |
+
+## Collaudo precedente su Linux
 
 Linux x86_64, Python 3.12.16, FFmpeg 7.1.6, whisper.cpp 1.8.5 con Small multilingue e Ollama 0.40.22 con Qwen3 4B Q4_K_M su CPU. I modelli erano presenti sul disco e l'inferenza era locale. I test operano su copie in cartelle temporanee. Nessun caricamento su YouTube.
 
