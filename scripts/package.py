@@ -55,6 +55,7 @@ studio/editorial/formatting.py
 studio/editorial/generate.py
 studio/editorial/prompt.md
 studio/editorial/prompt.py
+studio/editorial/document.py
 studio/jobs/README.md
 studio/jobs/__init__.py
 studio/jobs/cache.py

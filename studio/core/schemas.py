@@ -26,6 +26,7 @@ class Kind(StrEnum):
 
 
 class Task(StrEnum):
+    PROMPT = "prompt"
     EDITORIAL = "editorial"
     THUMBNAILS = "thumbnails"
 
@@ -122,6 +123,8 @@ class JobRequest(Source):
     language: Text = "it"
     prompt: str | None = Field(default=None, max_length=1000)
     reference_ids: list[Text] = Field(default_factory=list, max_length=5)
+    screenshots: bool = False
+    person_ids: list[Text] = Field(default_factory=list, max_length=5)
     selected_title: Text | None = Field(default=None, max_length=100)
     graphic: GraphicOptions | None = None
     insert_reference: bool = False
@@ -131,6 +134,10 @@ class JobRequest(Source):
 
     @model_validator(mode="after")
     def editorial_part(self) -> Self:
+        if (self.screenshots or self.person_ids) and self.task != Task.PROMPT:
+            raise ValueError("Allegati disponibili solo per il prompt.")
+        if not set(self.person_ids).issubset(self.reference_ids):
+            raise ValueError("Ritratto assente dai riferimenti.")
         if self.part and self.task != Task.EDITORIAL:
             raise ValueError("Selezione disponibile solo per i testi.")
         return self
@@ -154,7 +161,12 @@ class ThumbnailResult(Contract):
     candidates: list[Candidate] = Field(min_length=1)
 
 
-Result = EditorialResult | ThumbnailResult
+class PromptResult(Contract):
+    document_id: Text
+    image_count: int = Field(ge=0, le=10)
+
+
+Result = EditorialResult | ThumbnailResult | PromptResult
 
 
 class Error(Contract):
@@ -180,7 +192,8 @@ class Job(Source):
         if (self.state == State.SUCCEEDED) != (self.result is not None):
             raise ValueError("Il risultato è richiesto solo per lavori riusciti.")
         if self.result is not None:
-            expected = EditorialResult if self.task == Task.EDITORIAL else ThumbnailResult
+            expected = {Task.EDITORIAL: EditorialResult, Task.THUMBNAILS: ThumbnailResult,
+                        Task.PROMPT: PromptResult}[self.task]
             if not isinstance(self.result, expected):
                 raise ValueError("Risultato incompatibile con il tipo di lavoro.")
             if isinstance(self.result, ThumbnailResult):

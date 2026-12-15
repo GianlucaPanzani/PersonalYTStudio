@@ -178,3 +178,46 @@ def test_overview_reused_for_partial_jobs(env, monkeypatch):
     assert calls[-2:] == [Overview, Titles]
     jobs.clear()
     assert not list((jobs.pipeline.cache.root / "results").iterdir())
+
+
+@pytest.mark.parametrize("with_images", [True, False])
+def test_document(env, monkeypatch, with_images):
+    from io import BytesIO
+    from PIL import Image
+    from studio.api import create_app
+    from studio.api.app import ORIGIN
+    from fastapi.testclient import TestClient
+    from studio.core import Segment, Transcript
+
+    jobs, req, _ = env
+    jobs.pipeline.model = None
+    transcript = Transcript(asset_id=req.asset_id, version=req.version, model="test", language="it",
+                            segments=[Segment(id="t", start_ms=1000, end_ms=2500, text="È <test> & caffè")])
+    jobs.pipeline.speech = SimpleNamespace(transcribe=lambda *a, **kw: transcript)
+    monkeypatch.setattr("studio.editorial.document.probe", lambda *a, **kw: SimpleNamespace(duration_ms=50000))
+    times = []
+
+    def frame(catalog, video, ms, **kwargs):
+        times.append(ms)
+        return SimpleNamespace(image=Image.new("RGB", (320, 180), (len(times), 4, 6)))
+
+    monkeypatch.setattr("studio.editorial.document.frame_at", frame)
+    buf = BytesIO()
+    Image.new("RGB", (80, 120)).save(buf, "PNG")
+    refs = [jobs.upload(buf.getvalue())] if with_images else []
+    request = JobRequest(asset_id=req.asset_id, version=req.version, task="prompt",
+                         screenshots=with_images, reference_ids=refs, person_ids=refs)
+    job = finish(jobs, jobs.submit(request).id)
+    assert job.state == "succeeded", job.error
+    assert job.result.image_count == (6 if with_images else 0)
+    assert [t // 10000 for t in times] == (list(range(5)) if with_images else [])
+    client = TestClient(create_app(jobs.pipeline.catalog, jobs, dict), base_url=ORIGIN)
+    path = "/api/v1/jobs/" + job.result.document_id
+    text = client.get(path + "/prompt").json()["text"]
+    assert "[00:01] È <test> & caffè" in text
+    assert ("Persona da rappresentare" in text) == with_images
+    pdf = client.get(path + "/pdf")
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert pdf.content.startswith(b"%PDF") and pdf.content.count(b"/Subtype /Image") == job.result.image_count
+    jobs.clear()
+    assert client.get(path + "/pdf").status_code == 404

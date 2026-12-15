@@ -82,6 +82,17 @@ class Jobs:
         with self.lock:
             return self.pipeline.cache.upload(data)
 
+    def document(self, uid, *, pdf=False):
+        with self.lock:
+            job = self.status(uid)
+            if job.task != "prompt" or job.state != State.SUCCEEDED:
+                raise StudioError(ErrorCode.NOT_FOUND, "Documento non disponibile.")
+            folder = self.pipeline.cache.root / "results" / digest(["prompt", uid])
+            path = folder / ("prompt.pdf" if pdf else "prompt.txt")
+            if folder.is_symlink() or folder.is_junction() or path.is_symlink() or not path.is_file():
+                raise StudioError(ErrorCode.NOT_FOUND, "Documento scaduto.")
+            return path.read_bytes()
+
     def _image(self, uid, suffix):
         job, key, slot = self.store.candidate(uid)
         asset = self.pipeline.source(job)

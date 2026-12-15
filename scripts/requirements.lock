@@ -18,3 +18,5 @@ certifi==2026.10.19
 httpcore==1.0.9
 python-multipart==0.0.32
 pillow==13.0.0
+reportlab==4.5.1
+charset-normalizer==3.5.3

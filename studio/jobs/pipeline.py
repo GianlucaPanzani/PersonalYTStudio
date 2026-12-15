@@ -4,6 +4,7 @@ from secrets import token_urlsafe
 from tempfile import TemporaryDirectory
 
 from studio.core import ErrorCode, StudioError, Task, Kind, EditorialResult, ThumbnailResult
+from studio.editorial.document import export_prompt
 from studio.editorial import generate, summarize
 from studio.llm import Overview
 from studio.library import ThumbnailWriter
@@ -64,10 +65,20 @@ class Pipeline:
     def run(self, req, job_id, stage, cancel):
         asset = self.source(req)
         stage("verifica")
+        if req.task == Task.PROMPT:
+            key = digest(["prompt", job_id])
+            with TemporaryDirectory(dir=self.cache.root) as tmp:
+                folder = Path(tmp) / "document"
+                folder.mkdir()
+                result = export_prompt(self, asset, req, job_id, folder, stage, cancel)
+                check_cancel(cancel)
+                self.source(req)
+                os.replace(folder, self.cache.root / "results" / key)
+            return result, key
         model = CancellableModel(self.model, cancel)
         refs = [self.reference(uid) for uid in req.reference_ids]
         from hashlib import sha256
-        params = req.model_dump(exclude={"asset_id", "refresh", "reference_ids"})
+        params = req.model_dump(exclude={"asset_id", "refresh", "reference_ids", "screenshots", "person_ids"})
         weights = self.settings.whisper_model
         model_id = None
         if req.task == Task.EDITORIAL or req.prompt:
