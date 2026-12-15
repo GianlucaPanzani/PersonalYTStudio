@@ -35,7 +35,7 @@ YT_TEST_VIDEO="/percorso/video.mp4" YT_TEST_MODEL="$HOME/.local/share/YTStudio/m
 
 Sostituire cartella con una parola effettivamente pronunciata. Senza YT_TEST_VIDEO il test reale viene saltato. Nessun peso o video è incluso.
 
-Unità 05 · test_llm.py usa httpx.MockTransport per errori, schema e riferimenti. Per controllare la qualità su un video reale, confrontare titoli e descrizione con il parlato e ascoltare i cambi di argomento agli orari dei capitoli. In test_browser.py, test_editorial_progress simula un lavoro al 42% e verifica che la generazione della sola descrizione conservi il titolo manuale.
+Unità 05 · test_llm.py usa httpx.MockTransport per errori, schema e riferimenti. Per controllare la qualità su un video reale, confrontare titoli e descrizione con il parlato e ascoltare i cambi di argomento agli orari dei capitoli. In test_browser.py, test_prompt_progress simula un lavoro al 42% e verifica ritratto, copia del testo e download. In test_jobs.py, test_document crea il PDF con e senza immagini e verifica la pulizia della cache.
 
 Unità 06 · test_editorial.py usa un modello simulato per 10 casi di durata, copia, modifica e sintesi.
 

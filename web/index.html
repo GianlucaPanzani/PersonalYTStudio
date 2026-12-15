@@ -24,7 +24,7 @@
   <div id="transport" class="row"><button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi"><i data-icon="back"></i></button>
    <output id="time">00:00</output><span class="slash">/</span><span id="duration">00:00</span>
    <button id="next" class="icon" title="Avanti di 5 secondi" aria-label="Avanti di 5 secondi"><i data-icon="next"></i></button>
-   <button id="mark"><i data-icon="plus"></i> Capitolo</button></div>
+</div>
   <section class="files">
    <div class="row"><button id="up" class="icon" aria-label="Cartella superiore"><i data-icon="back"></i></button><h2 id="dir">File</h2><span id="count"></span>
     <label class="search"><i data-icon="search"></i><input id="filter" type="search" placeholder="Cerca nella cartella" aria-label="Cerca nella cartella"></label>
@@ -33,48 +33,30 @@
   </section>
  </section>
  <section class="tools">
-  <div class="row"><h2>Pubblicazione</h2><span id="draftState"></span></div>
-  <div class="tabs"><button id="textsTab" aria-pressed="true"><i data-icon="text"></i>Testi</button><button id="imagesTab" aria-pressed="false"><i data-icon="image"></i>Miniature</button></div>
+  <div class="row"><h2>Prompt per la chat</h2><span class="format">PDF</span></div>
+  <p class="hint intro">Prepara la trascrizione con i tempi e le istruzioni per ottenere 5 titoli, 3 descrizioni con capitoli e 4 miniature.</p>
   <p id="notice" role="status" hidden></p>
   <div id="running" hidden><span id="stage" role="status"></span><button id="cancel">Annulla</button></div>
   <ol id="steps" aria-label="Fasi della generazione" hidden></ol>
-  <fieldset id="texts" disabled>
-   <div class="generation">
-    <select id="part" aria-label="Testi da generare">
-     <option value="">Tutti i testi</option>
-     <option value="titles">Solo titoli</option>
-     <option value="description">Solo descrizione</option>
-     <option value="chapters">Solo capitoli</option>
-    </select>
-    <button id="generate" class="primary"><i data-icon="spark"></i>Genera</button>
+  <fieldset id="options" disabled>
+   <label class="check capture"><input type="checkbox" id="screenshots" checked>Includi 5 fotogrammi casuali</label>
+   <div class="row label"><label for="refs">Immagini di riferimento</label><small id="refCount">0 / 5</small></div>
+   <input type="file" id="refs" accept="image/png,image/jpeg" multiple aria-describedby="refHelp">
+   <small id="refHelp">JPG o PNG · fino a 20 MB e 24 megapixel per foto</small>
+   <div id="refList"></div>
+   <div class="row label"><label for="instructions">Istruzioni aggiuntive</label><small>Facoltative</small></div>
+   <textarea rows="4" id="instructions" maxlength="1000" placeholder="Es. Rivolgiti a chi inizia a programmare. Usa il primo fotogramma come sfondo."></textarea>
+   <button id="generate" class="primary"><i data-icon="spark"></i>Genera prompt</button>
+  </fieldset>
+  <div id="result" hidden>
+   <div class="row"><b role="status" id="ready"></b></div>
+   <div class="exports">
+    <button id="copy"><i data-icon="copy"></i>Copia testo</button>
+    <a id="download" download>Scarica PDF</a>
    </div>
-   <div class="row label"><label for="title">Titolo</label><small id="length">0 / 100</small></div>
-   <div class="field"><input id="title" maxlength="100" placeholder="Scrivi un titolo"><button id="copyTitle" class="icon" aria-label="Copia titolo"><i data-icon="copy"></i></button></div>
-   <div id="titles"></div>
-   <div class="row label"><label for="summary">Descrizione</label><small id="chars"></small></div>
-   <textarea id="summary" rows="5" maxlength="5000" placeholder="Di cosa parla il video?"></textarea>
-   <div class="row label"><b>Capitoli</b><button id="add"><i data-icon="plus"></i>Aggiungi</button></div>
-   <div id="chapters"></div>
-   <button class="wide" id="copy"><i data-icon="copy"></i>Copia descrizione e capitoli</button>
-   <p class="hint" id="warnings"></p>
-  </fieldset>
-  <fieldset id="images" hidden disabled>
-   <label for="headline">Testo della miniatura</label><input id="headline" maxlength="100" placeholder="Facoltativo">
-   <label for="prompt">Indicazioni grafiche</label><textarea rows="2" id="prompt" maxlength="1000" placeholder="Es. scritta gialla a destra"></textarea>
-   <label for="refs">Immagini di riferimento</label><input type="file" id="refs" accept="image/png,image/jpeg" multiple>
-   <div id="refList"></div><label class="check"><input type="checkbox" id="insert">Includi la prima foto nella composizione</label>
-   <details><summary>Stile e ritaglio</summary>
-    <div class="options">
-    <label>Colore<select id="color"><option value="">Automatico</option><option value="yellow">Giallo</option><option value="white">Bianco</option><option value="cyan">Ciano</option><option value="orange">Arancio</option><option value="green">Verde</option><option value="red">Rosso</option></select></label>
-    <label>Posizione<select id="position"><option value="">Auto</option><option value="left">Sinistra</option><option value="right">Destra</option></select></label>
-    <label>Enfasi<select id="emphasis"><option value="">Auto</option><option value="normal">Normale</option><option value="strong">Forte</option></select></label>
-    </div>
-    <label>Ritaglio orizzontale<input id="cx" type="range" min="0" max="100"></label>
-    <label>Ritaglio verticale<input id="cy" type="range" min="0" max="100"></label>
-   </details>
-   <button id="make" class="primary"><i data-icon="spark"></i>Genera miniature</button>
-   <div id="choices"></div><div id="selected"></div>
-  </fieldset>
+   <p class="hint">Allega il PDF alla chat. Se copi solo il testo, aggiungi le immagini separatamente.</p>
+  </div>
+  <p class="hint local">Il documento viene creato sul computer. Nessun invio automatico alla chat.</p>
  </section>
 </main>
 <dialog id="modal"><form method="dialog"><h2 id="modalTitle"></h2><div id="body"></div><div class="actions"><button id="no" value="no" autofocus>Annulla</button><button id="yes" value="yes">Conferma</button></div></form></dialog>

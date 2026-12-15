@@ -6,10 +6,9 @@ Leggere insieme a [contratti](CONTRATTI.md) e [fattibilità](FATTIBILITA.md).
 
 1. Il comando di avvio riceve la radice YT. Il server crea un catalogo e serve pagina e API sulla stessa origine. Il browser riceve identificatori opachi e percorsi relativi.
 2. Alla selezione, il browser richiede metadati e flusso video. Il backend serve solo i byte richiesti. Il riproduttore può saltare a un capitolo senza trasferire l'intero file.
-3. «Genera» avvia un lavoro per tutti i testi o per la sola parte selezionata. Il coordinatore verifica la versione del file, estrae l’audio e trascrive il parlato. Il modello prepara un riassunto strutturato, poi genera titoli, descrizione e capitoli con richieste separate. I capitoli usano anche i segmenti originali con i rispettivi orari. Il browser riceve una bozza modificabile.
-4. «Genera miniature» avvia un lavoro indipendente. Usa il video, eventuali riferimenti, il prompt e, se presente, il titolo scelto. L'assenza di audio non impedisce di creare una copertina. Il browser riceve anteprime leggere.
-5. Il clic su «Salva» lega il candidato al video corrente e ne verifica la versione. Il modulo grafico produce il JPEG finale in cache. Il catalogo lo pubblica nella cartella consentita.
-6. «Copia» opera nel browser. Nessun accesso all'account YouTube.
+3. «Genera prompt» invia gli eventuali riferimenti al server locale e avvia un lavoro di tipo `prompt`. Il coordinatore verifica la versione del file e usa Whisper con la cache della trascrizione.
+4. Se richiesto, FFmpeg estrae un fotogramma casuale da ogni quinto del video. ReportLab impagina il testo del template e incorpora le immagini con didascalia in appendice.
+5. Il browser offre il PDF e il testo copiabile. L’autore decide se condividere il documento in una chat. Le API editoriali e grafiche precedenti rimangono disponibili.
 
 ## Regole per le dipendenze
 

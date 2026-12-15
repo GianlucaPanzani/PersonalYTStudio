@@ -1,38 +1,26 @@
-import {$,api,icon,node,run,ask,toast} from './api.js'
+import {$,api,icon,node,copy,picture,run,ask,toast} from './api.js'
 import {play} from './player.js'
 import {explorer} from './explorer.js'
-import {editorial} from './editorial.js'
-import {thumbnails} from './thumbnails.js'
 
 for(const el of document.querySelectorAll('[data-icon]'))el.replaceWith(icon(el.dataset.icon))
 const sessions=new Map()
-let current,health,images=false
+let current,health
 const refresh=explorer(select,()=>current)
-function tab(value){
-  images=value
-  $('textsTab').setAttribute('aria-pressed',!images);$('imagesTab').setAttribute('aria-pressed',images)
-  $('texts').hidden=images;$('images').hidden=!images
-  if(images && current)$('headline').value=current.headline
-  status()
-}
-$('textsTab').onclick=()=>tab(false);$('imagesTab').onclick=()=>tab(true)
 function select(asset){
   const key=asset.id+':'+asset.version
-  if(current?.dirty && current!==sessions.get(key))toast('Bozza conservata fino alla chiusura della pagina.')
-  if(!sessions.has(key))sessions.set(key,{asset,title:'',draft:{titles:[],summary:'',chapters:[],warnings:[]},
-    refs:[],candidates:[],insert:false,prompt:'',headline:'',color:'',position:'',emphasis:'',cx:50,cy:50})
+  if(!sessions.has(key))sessions.set(key,{asset,refs:[],instructions:'',screenshots:true})
   current=sessions.get(key);play(current);render()
 }
 function showProgress(s){
   const job=s?.job,stage=job?.stage||'preparazione'
   const steps=$('steps')
-  steps.hidden=!s?.busy||s.task!=='editorial'
+  steps.hidden=!s?.busy
   $('stage').textContent='In corso · '+stage
   if(steps.hidden)return
   const phases=[
-    ['analisi','Analisi video'],['trascrizione','Trascrizione'],['riassunto','Riassunto'],
-    ['titoli','Titoli','titles'],['descrizione','Descrizione','description'],['capitoli','Capitoli','chapters']
-  ].filter(([, ,part])=>!part||!s.part||part===s.part)
+    ['analisi','Analisi video'],['trascrizione','Trascrizione'],
+    ...(s.screenshots||s.refs.length?[['immagini','Immagini']]:[]),['documento','Creazione PDF']
+  ]
   const index=phases.findIndex(([id])=>id===stage)
   if(index>=0)$('stage').textContent='Fase '+(index+1)+' di '+phases.length
   steps.replaceChildren()
@@ -52,65 +40,103 @@ function showProgress(s){
   })
 }
 function status(){
-  const video=current?.asset.kind==='video'
-  const busy=!!current?.busy
-  $('texts').disabled=$('images').disabled=$('mark').disabled=!video||busy||!health
-  $('part').disabled=$('generate').disabled=!health?.features.editorial
-  $('make').disabled=!health?.features.thumbnails
+  const s=current,video=s?.asset.kind==='video',busy=!!s?.busy
+  $('options').disabled=!video||busy
+  $('generate').disabled=!health?.features.speech
   $('running').hidden=!busy
-  showProgress(current)
-  $('cancel').disabled=!current?.job
-  $('draftState').textContent=current?.dirty?'Bozza in memoria':''
-  const note=current?.error||(!video?'Seleziona un video per iniziare.':
-     !images&&!health?.features.editorial?'Generazione automatica non disponibile. Puoi scrivere i testi o controllare i motori in alto.':
-     images&&!health?.features.thumbnails?'Per generare le miniature servono FFmpeg e ffprobe.':'')
+  showProgress(s)
+  $('cancel').disabled=!s?.job
+  const note=s?.error||(!video?'Seleziona un video per iniziare.':
+    health&&!health.features.speech?'Controlla FFmpeg, ffprobe e Whisper in Stato motori.':'')
   $('notice').textContent=note;$('notice').hidden=!note
+  $('result').hidden=!s?.result||busy
+  if(s?.result){
+    const count=s.result.image_count
+    $('ready').textContent='PDF pronto · '+(count===1?'1 immagine':count+' immagini')
+    $('download').href='/api/v1/jobs/'+s.result.document_id+'/pdf'
+    $('download').download=s.asset.relative_path.split('/').pop().replace(/\.[^.]+$/,'')+' - prompt.pdf'
+  }
+}
+function changed(){
+  current.result=null;current.error='';current.dirty=true;status()
 }
 function render(){
   const s=current
-  function changed(){s.dirty=true;status()}
-  if(s){
-    editorial(s,changed,(...args)=>launch(s,...args),tab)
-    thumbnails(s,changed,(...args)=>launch(s,...args),refresh)
+  $('refs').value=''
+  $('refList').replaceChildren()
+  $('refCount').textContent=(s?.refs.length||0)+' / 5'
+  $('refs').disabled=s?.refs.length===5
+  $('instructions').value=s?.instructions||''
+  $('screenshots').checked=s?.screenshots??true
+  for(const item of s?.refs||[]){
+    const row=node('div',null,'ref row'),role=node('select')
+    role.setAttribute('aria-label','Uso di '+item.file.name)
+    role.add(new Option('Ispirazione','style'))
+    role.add(new Option('Persona da mostrare','person'))
+    role.value=item.role
+    role.onchange=()=>{item.role=role.value;changed()}
+    const remove=node('button','×','icon')
+    remove.setAttribute('aria-label','Rimuovi '+item.file.name)
+    remove.onclick=()=>{
+      URL.revokeObjectURL(item.url)
+      s.refs.splice(s.refs.indexOf(item),1);changed();render()
+    }
+    const preview=picture(item.url,item.file.name)
+    preview.title=item.file.name
+    row.append(preview,role,remove);$('refList').append(row)
   }
   status()
 }
-async function launch(s,task,options,refresh){
+$('instructions').oninput=e=>{current.instructions=e.target.value;changed()}
+$('screenshots').onchange=e=>{current.screenshots=e.target.checked;changed()}
+$('refs').onchange=e=>{
+  const files=[...e.target.files]
+  e.target.value=''
+  if(files.length+current.refs.length>5)return toast('Scegli al massimo cinque immagini.')
+  if(files.some(f=>!['image/png','image/jpeg'].includes(f.type)||f.size>20000000))
+    return toast('Usa immagini JPG o PNG fino a 20 MB.')
+  for(const file of files)current.refs.push({file,url:URL.createObjectURL(file),role:'style'})
+  changed();render()
+}
+$('generate').onclick=async()=>{
+  const s=current
   if(s.busy)return
-  s.error='';s.task=task;s.busy=true;status()
+  s.error='';s.busy=true;status()
   try{
-    const params=typeof options==='function'?await options():options
-    const result=await run({task,asset_id:s.asset.id,version:s.asset.version,refresh,...params},job=>{
+    for(const item of s.refs){
+      if(item.id)continue
+      const form=new FormData()
+      form.append('file',item.file)
+      item.id=(await api('references',form)).id
+    }
+    const ids=s.refs.map(f=>f.id)
+    if(new Set(ids).size!==ids.length)throw new Error('Rimuovi le immagini duplicate.')
+    s.result=await run({task:'prompt',asset_id:s.asset.id,version:s.asset.version,
+      prompt:s.instructions,screenshots:s.screenshots,reference_ids:ids,
+      person_ids:s.refs.filter(f=>f.role==='person').map(f=>f.id)},job=>{
       s.job=job;if(current===s)status()
     })
-    if(result.draft){
-      const part=params.part,draft=result.draft
-      if(!part)s.draft=draft
-      else{
-        const key=part==='description'?'summary':part
-        if(part!=='chapters'||draft.chapters.length)s.draft[key]=draft[key]
-        s.draft.warnings=draft.warnings
-      }
-      if(!part||part==='titles'){
-        s.title=s.draft.titles[0]||''
-        if(!s.customHeadline)s.headline=s.title
-      }
-      s.generated=true
-    }else s.candidates=result.candidates
-    s.dirty=true
+    s.dirty=false
   }catch(e){s.error=e.message}
   finally{
     s.busy=false;s.job=null
     if(current===s)render()
-    else toast((s.error||'Elaborazione completata')+' · '+s.asset.relative_path)
+    else toast((s.error||'PDF pronto')+' · '+s.asset.relative_path)
   }
+}
+$('copy').onclick=async()=>{
+  const s=current,result=s.result
+  try{
+    const {text}=await api('jobs/'+result.document_id+'/prompt')
+    if(s===current&&result===s.result)await copy(text)
+  }catch(e){toast(e.message)}
 }
 $('cancel').onclick=async()=>{
   try{await api('jobs/'+current.job.id+'/cancel',{})}catch(e){toast(e.message)}
 }
 async function check(){
   health=(await api('health')).components
-  const ready=health.features.editorial
+  const ready=health.features.speech
   $('engine').textContent=ready?'Motori attivi':'Stato motori'
   document.querySelector('.dot').classList.toggle('ok',ready)
   status()
@@ -118,12 +144,13 @@ async function check(){
 $('health').onclick=async()=>{
   try{
     await check()
-    const lines=Object.entries({...health.tools,'Pesi Whisper':health.whisper_weights,'Ollama · Qwen':health.ollama_model})
+    const lines=Object.entries({...health.tools,'Pesi Whisper':health.whisper_weights})
       .map(([k,v])=>k+'   ·   '+(v?'disponibile':'da configurare'))
-    const text=[...lines,...health.suggestions,'','In cache locale rimangono riferimenti, testi e miniature generate.'].join('\n')
+    const text=[...lines,'','In cache locale rimangono trascrizioni, immagini e PDF.'].join('\n')
     if(await ask('Stato dei motori',text,'Svuota cache') && await ask('Svuotare la cache?','Rimuove anche cronologia e proposte. I video e le miniature esportate rimangono nella raccolta.','Svuota')){
+      if([...sessions.values()].some(s=>s.busy))return toast('Attendi la conclusione dei lavori.')
       await api('cache?confirm=true',undefined,'DELETE')
-      for(const s of sessions.values()){s.candidates=[];for(const f of s.refs)delete f.id}
+      for(const s of sessions.values()){s.result=null;for(const f of s.refs)delete f.id}
       render();toast('Cache svuotata')
     }
   }catch(e){toast(e.message)}

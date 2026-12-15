@@ -2,11 +2,20 @@
 
 **Versione 0.14 · fase 13.** [Installazione e avvio](scripts/README.md) · [Collaudo e limiti](docs/COLLAUDO.md) · [Stato del progetto](STATO.md).
 
-YT Studio è un sito personale per preparare video da pubblicare su YouTube. Apri la cartella YT, riproduci una registrazione, prepara i testi e salva una copertina JPEG. La pubblicazione è manuale. I file e i modelli rimangono sul computer. Non sono necessarie chiavi API. Montaggio multitraccia e sincronizzazione delle riprese restano estensioni future.
+YT Studio prepara un PDF da allegare a una chat. La trascrizione e la creazione del documento avvengono sul computer. Il servizio esterno riceve il contenuto solo quando decidi di condividerlo.
+
+## Preparare il prompt
+
+1. Seleziona un video con parlato. Lascia attiva la casella per includere cinque fotogrammi casuali, uno per quinto del video.
+2. Aggiungi, se vuoi, fino a cinque immagini JPG o PNG. Seleziona «Persona da mostrare» per i ritratti. Scrivi eventuali vincoli nelle istruzioni aggiuntive.
+3. Premi «Genera prompt». Whisper riusa la trascrizione in cache quando disponibile. La percentuale si riferisce all’audio elaborato.
+4. Scarica il PDF e controllalo prima di allegarlo alla chat. «Copia testo» trasferisce solo il testo. La lettura delle immagini nel PDF e la creazione di file scaricabili dipendono dal modello scelto.
+
+Il [template interno](studio/editorial/prompt.md) richiede cinque titoli, tre descrizioni con capitoli e quattro miniature. Il flusso non richiede Ollama o Qwen. Le funzioni precedenti restano disponibili nel backend.
 
 ## Cartelle della raccolta
 
-Scegli come radice la cartella che contiene `Videos`, `Music`, `Images` e `Links`. Le registrazioni si trovano in `Videos/Screen` e `Videos/Face`. «Video pubblicati» apre `Videos/Uploaded`. Le copertine si salvano in `Images/Miniatures`. Sui dischi che distinguono maiuscole e minuscole rispetta questi nomi.
+Scegli come radice la cartella che contiene `Videos`, `Music`, `Images` e `Links`. Le registrazioni si trovano in `Videos/Screen` e `Videos/Face`. «Video pubblicati» apre `Videos/Uploaded`. Le copertine esistenti si trovano in `Images/Miniatures`. Sui dischi che distinguono maiuscole e minuscole rispetta questi nomi.
 
 Per aggiungere un sito, salva un collegamento Internet Windows (`.url`) o macOS (`.webloc`) in `Links`. Aggiorna il catalogo e scegli «Collegamenti». Controlla il dominio sotto il nome e fai clic per aprire il sito in una nuova scheda. Vedi la [guida della raccolta](studio/library/README.md).
 
@@ -21,26 +30,20 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\check_wi
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\setup.ps1
 ```
 
-2. Per i testi automatici servono anche whisper-cli e Ollama. Se Ollama è fermo, avvialo in una finestra separata dalla cartella del progetto.
+2. Installa whisper-cli se manca e prepara i pesi di Whisper una sola volta.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\models.ps1 serve
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\models.ps1 whisper
 ```
 
-Per scaricare o verificare i due modelli esegui una volta nella prima finestra il comando seguente. Puoi saltare tutto il punto 2 per usare i testi manuali e le miniature da fotogrammi.
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\models.ps1 all
-```
-
-3. Sostituisci `E:\Video\YT` con la tua raccolta. Per gli avvii successivi basta l'ultimo comando con il percorso corretto e, per i testi automatici, Ollama in esecuzione.
+3. Sostituisci `E:\Video\YT` con la tua raccolta. Per gli avvii successivi basta l'ultimo comando con il percorso corretto.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start.ps1 "E:\Video\YT" -Doctor
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\start.ps1 "E:\Video\YT"
 ```
 
-Apri [YT Studio](http://127.0.0.1:8765) in Edge. Per fermare il servizio premi Ctrl+C nel terminale. Le bozze manuali restano nella pagina. Vedi [collaudo Windows](docs/COLLAUDO.md#collaudo-windows) e [piano in otto passi](docs/README.md#integrazione-windows).
+Apri [YT Studio](http://127.0.0.1:8765) in Edge. Per fermare il servizio premi Ctrl+C nel terminale. Scarica il PDF prima di chiudere la pagina. Vedi [collaudo Windows](docs/COLLAUDO.md#collaudo-windows) e [piano in otto passi](docs/README.md#integrazione-windows).
 
 ## Primo avvio sul Mac
 
@@ -52,32 +55,26 @@ Tieni la cartella del progetto separata dai video. Nel Terminale entra in YTStud
 bash scripts/check_macos.sh
 ```
 
-2. Se usi [Homebrew](https://brew.sh/), installa solo i componenti mancanti. Python 3.12 basta per aprire il sito. Per le miniature servono FFmpeg e ffprobe. Per i testi automatici aggiungi Whisper e Ollama.
+2. Se usi [Homebrew](https://brew.sh/), installa solo i componenti mancanti. Python 3.12 basta per aprire il sito. Per il PDF servono FFmpeg, ffprobe e Whisper.
 
 ```bash
-brew install python@3.12 ffmpeg whisper.cpp ollama
+brew install python@3.12 ffmpeg whisper.cpp
 bash scripts/setup.sh
 ```
 
-3. Per usare i testi automatici, avvia Ollama se non è già in esecuzione. Lascia questo terminale aperto.
+3. Prepara i pesi multilingue una sola volta.
 
 ```bash
-OLLAMA_NO_CLOUD=1 ollama serve
+bash scripts/models.sh whisper
 ```
 
-4. In un secondo terminale, sempre dalla cartella YTStudio, scarica i modelli una sola volta (circa 3 GB totali). Puoi saltare questo comando per usare solo libreria, testi manuali e miniature da fotogrammi.
-
-```bash
-bash scripts/models.sh all
-```
-
-5. Avvia il sito. Ripeti questo comando per gli avvii successivi. Per i testi automatici assicurati che Ollama sia in esecuzione.
+4. Avvia il sito. Ripeti questo comando per gli avvii successivi.
 
 ```bash
 bash scripts/start.sh "$HOME/Movies/YT"
 ```
 
-Apri [YT Studio sul tuo Mac](http://127.0.0.1:8765). Scegli un video dalla libreria e usa le schede Testi e Miniature. Per fermare il server premi Ctrl+C nel terminale di avvio. Copia prima i testi modificati perché le bozze manuali restano solo nella pagina. Vedi la [guida grafica](web/README.md) e le [istruzioni di installazione](scripts/README.md).
+Apri [YT Studio sul tuo Mac](http://127.0.0.1:8765). Scegli un video dalla libreria e premi «Genera prompt». Per fermare il server premi Ctrl+C nel terminale di avvio. Scarica prima il PDF. Vedi la [guida grafica](web/README.md) e le [istruzioni di installazione](scripts/README.md).
 
 ## Verifica e sviluppo
 

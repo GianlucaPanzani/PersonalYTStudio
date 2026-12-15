@@ -52,38 +52,14 @@ def test_workspace(tmp_path, live_server):
                 expect(page.locator("#media")).to_have_js_property("duration", 3)
                 page.locator("#media").evaluate("video => video.currentTime = 1.5")
                 expect(page.locator("#time")).to_have_text("00:01")
-            page.fill("#title","Guida al montaggio")
-            page.fill("#summary","Caffè e città\nSeconda riga")
-            page.click("#add")
-            page.fill(".chapter > input","Introduzione")
-            page.click(".chapter button:last-child")
+            page.fill("#instructions","Caffè e città\nSeconda riga")
+            page.uncheck("#screenshots")
             page.locator(".file").nth(1).click()
-            expect(page.locator("#title")).to_have_value("")
+            expect(page.locator("#instructions")).to_have_value("")
+            expect(page.locator("#screenshots")).to_be_checked()
             page.locator(".file").first.click()
-            expect(page.locator("#summary")).to_have_value("Caffè e città\nSeconda riga")
-            page.click("#copy")
-            expect(page.locator("#toast")).to_contain_text("Copiato")
-            assert page.evaluate("window.copiedText") == "Caffè e città\nSeconda riga"
-            page.click("#imagesTab")
-            expect(page.locator("#headline")).to_have_value("Guida al montaggio")
-            page.fill("#headline","Video")
-            page.click("summary")
-            page.select_option("#color","cyan")
-            page.click("#make")
-            save=page.locator("#selected button")
-            expect(save).to_be_visible(timeout=45000)
-            save.click()
-            page.click("#yes")
-            target=root/"Images/Miniatures/01 - Montaggio video.jpg"
-            expect(page.locator("#toast")).to_contain_text("Salvata")
-            assert target.is_file()
-            save.click()
-            expect(page.locator(".compare img")).to_have_count(2)
-            previous = target.stat().st_ino
-            with page.expect_response(lambda r: r.url.endswith("/save") and r.request.method == "POST") as saved:
-                page.click("#yes")
-            assert saved.value.status == 200 and target.stat().st_ino != previous
-            page.click("#textsTab")
+            expect(page.locator("#instructions")).to_have_value("Caffè e città\nSeconda riga")
+            expect(page.locator("#screenshots")).not_to_be_checked()
             page.fill("#filter","Seconda")
             expect(page.locator(".file")).to_have_count(1)
             page.fill("#filter","")
@@ -116,7 +92,7 @@ def test_workspace(tmp_path, live_server):
 
 
 @pytest.mark.skipif(not os.getenv("YT_BROWSER"), reason="Browser opzionale")
-def test_editorial_progress(tmp_path, live_server):
+def test_prompt_progress(tmp_path, live_server):
     from playwright.sync_api import sync_playwright, expect
     root = tmp_path / "YT"
     folder = root / "Videos/Screen"
@@ -127,34 +103,50 @@ def test_editorial_progress(tmp_path, live_server):
             pytest.skip("Porta in uso")
 
     calls = []
-    draft = dict(titles=["Nuovo titolo"], summary="Nuova descrizione", chapters=[], warnings=[])
+    result = dict(document_id="demo", image_count=6)
 
     def start(route):
         calls.append(route.request.post_data_json)
         route.fulfill(json=dict(id="demo", state="running", stage="trascrizione", progress=.42))
 
     def status(route):
-        route.fulfill(json=dict(id="demo", state="succeeded", result={"draft": draft}))
+        route.fulfill(json=dict(id="demo", state="succeeded", result=result))
 
     with live_server(root) as client, sync_playwright() as pw:
         browser = getattr(pw, os.environ["YT_BROWSER"]).launch(executable_path=os.getenv("YT_BROWSER_BIN"))
         page = browser.new_page(viewport={"width":390, "height":900})
         page.route("**/api/v1/health", lambda r: r.fulfill(json={
-            "token":"test", "components":{"features":{"editorial":True, "thumbnails":False}}}))
+            "token":"test", "components":{"features":{"speech":True, "editorial":False}}}))
         page.route("**/api/v1/jobs", start)
         page.route("**/api/v1/jobs/demo", status)
+        page.add_init_script("""Object.defineProperty(navigator,'clipboard',{
+            value:{writeText:async text=>{window.copiedText=text}}})""")
+        page.route("**/api/v1/references", lambda r: r.fulfill(json={"id":"portrait"}))
+        page.route("**/api/v1/jobs/demo/prompt", lambda r: r.fulfill(json={"text":"[00:00] Ciao"}))
+        page.route("**/api/v1/jobs/demo/pdf", lambda r: r.fulfill(content_type="application/pdf", body=b"%PDF"))
         page.goto(str(client.base_url))
         expect(page.locator("#filename")).to_have_text("test.mp4")
-        page.fill("#title", "Scelta manuale")
-        page.fill("#summary", "Vecchia descrizione")
-        page.select_option("#part", "description")
+        page.fill("#instructions", "Usa il ritratto")
+        from PIL import Image
+        photo = tmp_path / "foto.png"
+        Image.new("RGB", (20, 20)).save(photo)
+        page.set_input_files("#refs", photo)
+        page.select_option("#refList select", "person")
         page.click("#generate")
-        page.click("#yes")
         expect(page.locator("#steps strong")).to_have_text("42%")
         expect(page.locator("#steps li")).to_have_count(4)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        expect(page.locator("#summary")).to_have_value("Nuova descrizione")
-        expect(page.locator("#title")).to_have_value("Scelta manuale")
+        expect(page.locator("#download")).to_be_visible()
         expect(page.locator("#steps")).to_be_hidden()
-        assert calls[0]["part"] == "description" and calls[0]["refresh"]
+        assert calls[0]["task"] == "prompt" and calls[0]["screenshots"]
+        assert calls[0]["person_ids"] == ["portrait"] and calls[0]["prompt"] == "Usa il ritratto"
+        page.click("#copy")
+        expect(page.locator("#toast")).to_contain_text("Copiato")
+        assert page.evaluate("window.copiedText") == "[00:00] Ciao"
+        with page.expect_download() as downloaded:
+            page.click("#download")
+        assert downloaded.value.suggested_filename == "test - prompt.pdf"
+        page.click("#refList button")
+        expect(page.locator("#result")).to_be_hidden()
+        expect(page.locator("#refList img")).to_have_count(0)
         browser.close()

@@ -11,6 +11,8 @@ Usare FastAPI e tipi di core. Prefisso /api/v1. In `app.py` impostare stessa ori
 | references.py | POST /references | Immagine multipart opzionale, validata e temporanea, restituisce ID |
 | jobs.py | POST /jobs | JobRequest, risposta 202 con Job |
 | jobs.py | GET /jobs/{id} | Stato e risultato tipizzato |
+| jobs.py | GET /jobs/{id}/prompt | Testo per gli appunti nel campo text |
+| jobs.py | GET /jobs/{id}/pdf | Download del documento con immagini incorporate |
 | jobs.py | POST /jobs/{id}/cancel | Annullamento idempotente |
 | editorial.py | POST /draft/validate | Validazione delle modifiche, intervalli e testo copiabile |
 | thumbnails.py | GET /candidates/{id}/preview | Anteprima del candidato |

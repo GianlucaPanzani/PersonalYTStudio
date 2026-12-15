@@ -2,6 +2,10 @@
 
 **Versione 0.14 · 13 unità implementate.** Risultati e verifiche residue in [COLLAUDO.md](docs/COLLAUDO.md). Lavorare direttamente sui file del progetto nel branch corrente.
 
+## Prompt per la chat
+
+**15 dicembre 2026 · branch `trascription`.** T01–T03 introducono il template interno, il PDF con allegati e il pannello unico. Aggiornare le dipendenze con setup sulle altre installazioni per includere ReportLab. Le API precedenti rimangono disponibili. Vedi [uso del prompt](README.md#preparare-il-prompt).
+
 ## Trascrizione e testi
 
 **15 dicembre 2026 · branch `trascription`.** Aggiunti avanzamento di Whisper, riassunto strutturato in cache e generazione separata di titoli, descrizione e capitoli. Verificati il progresso su un breve campione e la modifica selettiva in Edge con risposte simulate. Resta da valutare la qualità dei testi di Qwen3 su un video reale.
