@@ -69,7 +69,7 @@ export async function run(body,progress){
   let j=await api('jobs',body),delay=500
   while(['queued','running'].includes(j.state)){
     progress(j); await new Promise(resolve=>setTimeout(resolve,delay))
-    j=await api('jobs/'+j.id);delay=Math.min(2500,delay*1.35)
+    j=await api('jobs/'+j.id);delay=j.stage==='trascrizione'?750:Math.min(2000,delay*1.35)
   }
   if(j.state!=='succeeded')throw new Error(j.error?.message||'Operazione annullata.')
   return j.result

@@ -56,8 +56,18 @@ export function editorial(s,changed,launch,tab){
       await copy(result.clipboard)
     }catch(e){toast(e.message)}
   }
+  $('part').value=s.part||''
+  $('part').onchange=()=>{s.part=$('part').value}
   $('generate').onclick=async()=>{
-    if((s.title||d.summary||d.chapters.length)&&!await ask('Rigenerare i testi?','La nuova bozza sostituirà titolo, descrizione e capitoli solo se la generazione riesce.','Genera'))return
-    launch('editorial',{},Boolean(s.generated))
+    const part=s.part
+    const changes={
+      titles:[s.title||d.titles.length,'Il titolo e le proposte saranno sostituiti.'],
+      description:[d.summary,'Verrà sostituita soltanto la descrizione.'],
+      chapters:[d.chapters.length,'Verranno sostituiti soltanto i capitoli.']
+    }
+    const [existing,message]=changes[part]||[s.title||d.titles.length||d.summary||d.chapters.length,
+      'La nuova bozza sostituirà titolo, descrizione e capitoli.']
+    if(existing&&!await ask('Rigenerare i testi?',message+' In caso di errore la bozza resterà intatta.','Genera'))return
+    launch('editorial',part?{part}:{},Boolean(s.generated||part))
   }
 }

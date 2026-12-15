@@ -36,9 +36,18 @@
   <div class="row"><h2>Pubblicazione</h2><span id="draftState"></span></div>
   <div class="tabs"><button id="textsTab" aria-pressed="true"><i data-icon="text"></i>Testi</button><button id="imagesTab" aria-pressed="false"><i data-icon="image"></i>Miniature</button></div>
   <p id="notice" role="status" hidden></p>
-  <div id="running" hidden><span id="stage"></span><button id="cancel">Annulla</button></div>
+  <div id="running" hidden><span id="stage" role="status"></span><button id="cancel">Annulla</button></div>
+  <ol id="steps" aria-label="Fasi della generazione" hidden></ol>
   <fieldset id="texts" disabled>
-   <button id="generate" class="primary"><i data-icon="spark"></i>Genera testi</button>
+   <div class="generation">
+    <select id="part" aria-label="Testi da generare">
+     <option value="">Tutti i testi</option>
+     <option value="titles">Solo titoli</option>
+     <option value="description">Solo descrizione</option>
+     <option value="chapters">Solo capitoli</option>
+    </select>
+    <button id="generate" class="primary"><i data-icon="spark"></i>Genera</button>
+   </div>
    <div class="row label"><label for="title">Titolo</label><small id="length">0 / 100</small></div>
    <div class="field"><input id="title" maxlength="100" placeholder="Scrivi un titolo"><button id="copyTitle" class="icon" aria-label="Copia titolo"><i data-icon="copy"></i></button></div>
    <div id="titles"></div>

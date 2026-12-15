@@ -15,7 +15,7 @@ Una pagina locale senza compilazione JavaScript. Schermo di riferimento da 15 po
 
 ## Percorso di prova
 
-Aprire Videos/Screen, scegliere Lezione.01.mp4 e controllare il primo fotogramma. Premere «Genera testi». Mostrare la fase effettiva senza percentuali fittizie. Selezionare il secondo titolo e copiarlo. Ascoltare un capitolo cliccandone l'orario, correggere il testo e copiare la descrizione completa. Se il browser nega gli appunti, selezionare il testo e mostrare la scorciatoia ⌘C.
+Aprire Videos/Screen, scegliere Lezione.01.mp4 e controllare il primo fotogramma. Scegliere «Tutti i testi» e premere «Genera». Controllare le fasi e la percentuale durante la trascrizione. Se la trascrizione è in cache, la fase può passare subito al riassunto. Selezionare il secondo titolo e copiarlo. Correggerlo a mano, scegliere «Solo descrizione» e verificare che «Genera» conservi il titolo corretto. Ascoltare un capitolo cliccandone l'orario, correggere il testo e copiare la descrizione completa. Se il browser nega gli appunti, selezionare il testo e mostrare la scorciatoia ⌘C.
 
 Passare a «Miniature». Visualizzare il titolo scelto come modificabile, aggiungere facoltativamente riferimenti e prompt, confrontare le proposte anche in piccolo. Mostrare nome di destinazione e avvisi prima di «Salva miniatura». Su conflitto mostrare immagine esistente e nuova, con «Annulla» predefinito. Aggiornare l'elenco solo dopo conferma del server.
 

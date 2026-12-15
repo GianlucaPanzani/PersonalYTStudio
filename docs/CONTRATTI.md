@@ -37,11 +37,13 @@ Per l'utente l'ultimo intervallo è 01:08–01:30. Nel testo da incollare in You
 | --- | --- |
 | Asset | Come sopra. Per l'elenco iniziale sono ammessi metadati tecnici nulli. kind comprende folder, video, audio, image, link e other |
 | Transcript | asset_id, version, language, model, segments ordinati, warnings |
-| JobRequest | asset_id, version, task (editorial o thumbnails), language, prompt facoltativo, reference_ids facoltativi, selected_title facoltativo |
+| JobRequest | asset_id, version, task (editorial o thumbnails), language, prompt facoltativo, reference_ids facoltativi, selected_title facoltativo, part facoltativo per editorial |
 | Job | id, task, asset_id, version, state, stage, progress opzionale tra 0 e 1, result opzionale, error opzionale |
 | Candidate | id, job_id, asset_id, version, frame_ms, layout, headline, preview_url, warnings |
 | Result | Per editorial restituisce draft, per thumbnails restituisce candidates. Mai percorsi assoluti |
 | Error | code stabile, message in italiano, retryable booleano, details facoltativi senza contenuto privato |
+
+Per `editorial`, omettere `part` per generare tutti i testi. Con `titles`, `description` o `chapters` il browser aggiorna solo la parte richiesta. Durante la trascrizione `progress` indica la frazione di audio elaborata. Le pause e il riuso della cache possono produrre salti.
 
 Stati ammessi: queued → running → succeeded, failed o cancelled. Da queued è possibile annullare. Un lavoro interrotto per chiusura passa a failed con codice INTERRUPTED al riavvio. I risultati restano associati alla versione iniziale. Il cambio di selezione non li trasferisce al video nuovo.
 

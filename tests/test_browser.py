@@ -113,3 +113,48 @@ def test_workspace(tmp_path, live_server):
             expect(page.locator("#filename")).to_have_text("Pubblicato.mp4")
             assert not errors,errors
             browser.close()
+
+
+@pytest.mark.skipif(not os.getenv("YT_BROWSER"), reason="Browser opzionale")
+def test_editorial_progress(tmp_path, live_server):
+    from playwright.sync_api import sync_playwright, expect
+    root = tmp_path / "YT"
+    folder = root / "Videos/Screen"
+    folder.mkdir(parents=True)
+    (folder / "test.mp4").touch()
+    with socket.socket() as sock:
+        if sock.connect_ex(("127.0.0.1",8765)) == 0:
+            pytest.skip("Porta in uso")
+
+    calls = []
+    draft = dict(titles=["Nuovo titolo"], summary="Nuova descrizione", chapters=[], warnings=[])
+
+    def start(route):
+        calls.append(route.request.post_data_json)
+        route.fulfill(json=dict(id="demo", state="running", stage="trascrizione", progress=.42))
+
+    def status(route):
+        route.fulfill(json=dict(id="demo", state="succeeded", result={"draft": draft}))
+
+    with live_server(root) as client, sync_playwright() as pw:
+        browser = getattr(pw, os.environ["YT_BROWSER"]).launch(executable_path=os.getenv("YT_BROWSER_BIN"))
+        page = browser.new_page(viewport={"width":390, "height":900})
+        page.route("**/api/v1/health", lambda r: r.fulfill(json={
+            "token":"test", "components":{"features":{"editorial":True, "thumbnails":False}}}))
+        page.route("**/api/v1/jobs", start)
+        page.route("**/api/v1/jobs/demo", status)
+        page.goto(str(client.base_url))
+        expect(page.locator("#filename")).to_have_text("test.mp4")
+        page.fill("#title", "Scelta manuale")
+        page.fill("#summary", "Vecchia descrizione")
+        page.select_option("#part", "description")
+        page.click("#generate")
+        page.click("#yes")
+        expect(page.locator("#steps strong")).to_have_text("42%")
+        expect(page.locator("#steps li")).to_have_count(4)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        expect(page.locator("#summary")).to_have_value("Nuova descrizione")
+        expect(page.locator("#title")).to_have_value("Scelta manuale")
+        expect(page.locator("#steps")).to_be_hidden()
+        assert calls[0]["part"] == "description" and calls[0]["refresh"]
+        browser.close()

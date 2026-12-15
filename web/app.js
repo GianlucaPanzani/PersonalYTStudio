@@ -1,4 +1,4 @@
-import {$,api,icon,run,ask,toast} from './api.js'
+import {$,api,icon,node,run,ask,toast} from './api.js'
 import {play} from './player.js'
 import {explorer} from './explorer.js'
 import {editorial} from './editorial.js'
@@ -23,16 +23,42 @@ function select(asset){
     refs:[],candidates:[],insert:false,prompt:'',headline:'',color:'',position:'',emphasis:'',cx:50,cy:50})
   current=sessions.get(key);play(current);render()
 }
+function showProgress(s){
+  const job=s?.job,stage=job?.stage||'preparazione'
+  const steps=$('steps')
+  steps.hidden=!s?.busy||s.task!=='editorial'
+  $('stage').textContent='In corso · '+stage
+  if(steps.hidden)return
+  const phases=[
+    ['analisi','Analisi video'],['trascrizione','Trascrizione'],['riassunto','Riassunto'],
+    ['titoli','Titoli','titles'],['descrizione','Descrizione','description'],['capitoli','Capitoli','chapters']
+  ].filter(([, ,part])=>!part||!s.part||part===s.part)
+  const index=phases.findIndex(([id])=>id===stage)
+  if(index>=0)$('stage').textContent='Fase '+(index+1)+' di '+phases.length
+  steps.replaceChildren()
+  phases.forEach(([id,label],i)=>{
+    const row=node('li',null,i<index?'done':'')
+    row.append(node('span',i<index?'✓':i+1,'stepNumber'),node('span',label))
+    if(i===index){
+      row.setAttribute('aria-current','step')
+      if(id==='trascrizione' && job.progress!=null){
+        const percent=Math.round(job.progress*100)
+        const bar=node('progress')
+        bar.max=100;bar.value=percent;bar.setAttribute('aria-label','Trascrizione')
+        row.append(node('strong',percent+'%'),bar)
+      }
+    }
+    steps.append(row)
+  })
+}
 function status(){
   const video=current?.asset.kind==='video'
   const busy=!!current?.busy
   $('texts').disabled=$('images').disabled=$('mark').disabled=!video||busy||!health
-  $('generate').disabled=!health?.features.editorial
+  $('part').disabled=$('generate').disabled=!health?.features.editorial
   $('make').disabled=!health?.features.thumbnails
   $('running').hidden=!busy
-  const job=current?.job
-  const percent=job?.stage==='trascrizione' && job.progress!=null?' · '+Math.round(job.progress*100)+'%':''
-  $('stage').textContent='In corso · '+(job?.stage||'preparazione')+percent
+  showProgress(current)
   $('cancel').disabled=!current?.job
   $('draftState').textContent=current?.dirty?'Bozza in memoria':''
   const note=current?.error||(!video?'Seleziona un video per iniziare.':
@@ -51,15 +77,25 @@ function render(){
 }
 async function launch(s,task,options,refresh){
   if(s.busy)return
-  s.error='';s.busy=true;status()
+  s.error='';s.task=task;s.busy=true;status()
   try{
     const params=typeof options==='function'?await options():options
     const result=await run({task,asset_id:s.asset.id,version:s.asset.version,refresh,...params},job=>{
       s.job=job;if(current===s)status()
     })
     if(result.draft){
-      s.generated=true;s.draft=result.draft;s.title=s.draft.titles[0]||''
-      if(!s.customHeadline)s.headline=s.title
+      const part=params.part,draft=result.draft
+      if(!part)s.draft=draft
+      else{
+        const key=part==='description'?'summary':part
+        if(part!=='chapters'||draft.chapters.length)s.draft[key]=draft[key]
+        s.draft.warnings=draft.warnings
+      }
+      if(!part||part==='titles'){
+        s.title=s.draft.titles[0]||''
+        if(!s.customHeadline)s.headline=s.title
+      }
+      s.generated=true
     }else s.candidates=result.candidates
     s.dirty=true
   }catch(e){s.error=e.message}

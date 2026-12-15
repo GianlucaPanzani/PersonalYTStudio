@@ -28,3 +28,15 @@ a.shortcut:hover{background:#32343d;color:var(--ink)}
 a.shortcut:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 a.shortcut .tile{color:var(--red)}
 .shortcut[aria-disabled=true]{opacity:.65}
+
+.generation{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.generation select{font-size:13px;margin:0}
+.generation .primary{padding:10px 14px}
+#steps{margin:0 0 16px;padding:10px 14px;background:var(--base);border:1px solid var(--line);border-radius:10px;list-style:none}
+#steps li{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:6px 10px;padding:5px 0;font-size:13px;color:var(--soft)}
+#steps .stepNumber{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--field);font-size:11px}
+#steps .done .stepNumber{color:#8ad6b3;background:#193029}
+#steps [aria-current=step]{color:var(--ink);font-weight:600}
+#steps [aria-current=step] .stepNumber{background:var(--red);color:var(--base)}
+#steps strong{color:var(--red);font-variant-numeric:tabular-nums}
+#steps progress{grid-column:2/-1;accent-color:var(--red);width:100%;height:7px}

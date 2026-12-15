@@ -2,6 +2,10 @@
 
 **Versione 0.14 · 13 unità implementate.** Risultati e verifiche residue in [COLLAUDO.md](docs/COLLAUDO.md). Lavorare direttamente sui file del progetto nel branch corrente.
 
+## Trascrizione e testi
+
+**15 dicembre 2026 · branch `trascription`.** Aggiunti avanzamento di Whisper, riassunto strutturato in cache e generazione separata di titoli, descrizione e capitoli. Verificati il progresso su un breve campione e la modifica selettiva in Edge con risposte simulate. Resta da valutare la qualità dei testi di Qwen3 su un video reale.
+
 ## Windows
 
 **14 dicembre 2026 · branch `win-integr-branch` · W08 completato su Windows.** Verificati [pacchetti e strumenti](docs/FATTIBILITA.md#dipendenze-per-windows). Versione invariata. Le unità 01–13 descrivono il lavoro già svolto.
