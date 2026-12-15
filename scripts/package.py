@@ -53,6 +53,8 @@ studio/editorial/chapters.py
 studio/editorial/chunking.py
 studio/editorial/formatting.py
 studio/editorial/generate.py
+studio/editorial/prompt.md
+studio/editorial/prompt.py
 studio/jobs/README.md
 studio/jobs/__init__.py
 studio/jobs/cache.py
@@ -99,6 +101,7 @@ tests/test_core.py
 tests/test_editorial.py
 tests/test_end_to_end.py
 tests/test_jobs.py
+tests/test_prompt.py
 tests/test_library.py
 tests/test_llm.py
 tests/test_media.py

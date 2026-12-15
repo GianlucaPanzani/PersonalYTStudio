@@ -21,4 +21,5 @@ testpaths = ["tests"]
 "studio.web" = "web"
 
 [tool.setuptools.package-data]
+"studio.editorial" = ["prompt.md"]
 "studio.web" = ["*.html", "*.js", "*.css", "*.svg"]
