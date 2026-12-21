@@ -59,6 +59,48 @@ a.shortcut .tile{color:var(--red)}
 #download{display:grid;place-items:center;border-radius:8px;background:#a0e6c6;color:#10271c;font-size:13px;font-weight:650;text-decoration:none;padding:10px 4px}
 #download:hover{background:#bcf5dc}
 .tools .local{margin-top:18px}
+#exportSettings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#exportSettings .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+@media (min-width: 501px) {
+  #analyze {
+    grid-column: span 2;
+  }
+}
+
+#exportStats, #exportResult, #exportBusy {
+  margin: 8px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#exportBusy .spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--line);
+  border-top: 2px solid var(--red);
+  border-radius: 50%;
+  animation: spinExport 1s linear infinite;
+}
+
+@keyframes spinExport {
+  to { transform: rotate(360deg); }
+}
 #boost { padding: 5px 8px; font-size: 12px; }
 #boost[aria-pressed="true"] { background-color: var(--red); color: #16171a; }
 #cutTrack {

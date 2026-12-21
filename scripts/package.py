@@ -70,6 +70,7 @@ studio/library/links.py
 studio/library/paths.py
 studio/library/windows.py
 studio/library/writer.py
+studio/library/video_export.py
 studio/llm/README.md
 studio/llm/__init__.py
 studio/llm/client.py

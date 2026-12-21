@@ -38,10 +38,11 @@ def filesystem_errors():
 
 
 @contextmanager
-def directory(root: Path, relative: str, *, parent=False, create=False):
+def directory(root: Path, relative: str, *, parent=False, create=False, video_export=False):
     """Apre la cartella richiesta oppure il genitore di un percorso ammesso."""
     validate(relative)
-    if create and (relative != OUTPUT or parent):
+    can_create = relative == OUTPUT or (video_export and relative.startswith("Videos/"))
+    if create and (not can_create or parent):
         raise StudioError(ErrorCode.ACCESS_DENIED, "Creazione non consentita.")
     parts = relative.split("/")
     if parent:

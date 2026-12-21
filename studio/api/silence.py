@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -7,8 +8,10 @@ from pydantic import Field
 
 from studio.core import ErrorCode, Kind, StudioError
 from studio.core.schemas import Contract, Text
+from studio.library.paths import directory
+from studio.library.video_export import export_target, publish_video
 from studio.media import probe
-from studio.media.silence import analyze, render
+from studio.media.silence import analyze, estimate_size, render
 
 router = APIRouter()
 
@@ -44,7 +47,19 @@ class TemporaryVideo(FileResponse):
 
 @router.post("/assets/{uid}/silence")
 def silence(uid: str, options: SilenceOptions, request: Request):
-    return plan_for(uid, options, request)[1]
+    video, plan = plan_for(uid, options, request)
+    plan["duration"] = sum(end - start for start, end in plan["keep"])
+    plan["estimated_bytes"] = None
+    if plan["keep"] and plan["cuts"]:
+        try:
+            with TemporaryDirectory(dir=request.app.state.jobs.pipeline.cache.root) as tmp:
+                plan["estimated_bytes"] = estimate_size(
+                    video, request.app.state.catalog, plan["keep"], Path(tmp)
+                )
+        except (StudioError, OSError):
+            # Una stima non disponibile non deve impedire l'anteprima.
+            pass
+    return plan
 
 
 @router.post("/assets/{uid}/silence/export")
@@ -60,3 +75,26 @@ def silence_export(uid: str, options: SilenceOptions, request: Request):
     except BaseException:
         tmp.cleanup()
         raise
+
+
+
+class SaveOptions(SilenceOptions):
+    folder: str
+    filename: str
+
+
+@router.post("/assets/{uid}/silence/save")
+def save_video(uid: str, options: SaveOptions, request: Request):
+    catalog = request.app.state.catalog
+    folder, name = export_target(options.folder, options.filename)
+    catalog.get_asset(uid, options.version)
+    with directory(catalog.root, folder, create=True, video_export=True) as fd:
+        if any(os.path.normcase(entry) == os.path.normcase(name) for entry in os.listdir(fd)):
+            raise StudioError(ErrorCode.TARGET_EXISTS, "File già presente. Cambia nome.")
+        video, plan = plan_for(uid, options, request)
+        if not plan["cuts"] or not plan["keep"]:
+            raise StudioError(ErrorCode.INVALID_INPUT, "Nessun taglio esportabile.")
+        with TemporaryDirectory(dir=request.app.state.jobs.pipeline.cache.root) as tmp:
+            path = render(video, catalog, plan["keep"], Path(tmp))
+            publish_video(fd, name, path)
+            return {"relative_path": f"{folder}/{name}", "size": path.stat().st_size}

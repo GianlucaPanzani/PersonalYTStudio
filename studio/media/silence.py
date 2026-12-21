@@ -112,6 +112,32 @@ def edit_graph(video, keep) -> str:
     return ";".join(filters)
 
 
+ENCODING = [
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+    "-c:a", "aac", "-b:a", "192k", "-movflags", "faststart",
+]
+
+
+def estimate_size(video, catalog, keep, folder):
+    total = sum(end - start for start, end in keep)
+    if total <= 0:
+        return 0
+
+    duration = video.duration_ms / 1000
+    length = min(8, duration)
+    offset = (duration - length) / 2
+    sample = folder / "sample.mp4"
+
+    media_command(
+        catalog, video.asset,
+        before=["-ss", str(offset)],
+        after=["-t", str(length), "-map", f"0:{video.index}", "-map", f"0:{video.tracks[0].index}", *ENCODING, str(sample)],
+        timeout=90
+    )
+
+    return round(sample.stat().st_size * total / length)
+
+
 def render(video, catalog, keep, folder):
     if not keep:
         raise StudioError(ErrorCode.INVALID_INPUT, "Nessun segmento da esportare.")
@@ -123,8 +149,7 @@ def render(video, catalog, keep, folder):
         catalog, video.asset, timeout=14400,
         after=[
             "-/filter_complex", graph_path, "-map", "[v]", "-map", "[a]",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "faststart", output_path
+            *ENCODING, output_path
         ]
     )
     return output_path
