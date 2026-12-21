@@ -21,9 +21,14 @@
  <section class="center">
   <div class="row"><h1 id="filename">Anteprima</h1><span id="resolution"></span></div>
   <div id="screen"><div id="empty">Seleziona un file dalla libreria</div></div>
+  <div id="cutTrack" hidden role="img" aria-label="Le parti rosse indicano le pause saltate">
+    <div id="cutRanges"></div>
+    <span id="cutCursor"></span>
+  </div>
   <div id="transport" class="row"><button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi"><i data-icon="back"></i></button>
    <output id="time">00:00</output><span class="slash">/</span><span id="duration">00:00</span>
    <button id="next" class="icon" title="Avanti di 5 secondi" aria-label="Avanti di 5 secondi"><i data-icon="next"></i></button>
+   <button id="boost" type="button" aria-pressed="false" title="Riattiva e amplifica l’audio solo per l’ascolto. Premi di nuovo per tornare al livello originale.">Audio +9 dB</button>
    <select id="speed" aria-label="Velocità di riproduzione" title="Velocità di riproduzione">
     <option value="0.5">0,5×</option>
     <option value="0.75">0,75×</option>

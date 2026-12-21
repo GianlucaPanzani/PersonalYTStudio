@@ -59,6 +59,38 @@ a.shortcut .tile{color:var(--red)}
 #download{display:grid;place-items:center;border-radius:8px;background:#a0e6c6;color:#10271c;font-size:13px;font-weight:650;text-decoration:none;padding:10px 4px}
 #download:hover{background:#bcf5dc}
 .tools .local{margin-top:18px}
+#boost { padding: 5px 8px; font-size: 12px; }
+#boost[aria-pressed="true"] { background-color: var(--red); color: #16171a; }
+#cutTrack {
+  position: relative;
+  height: 12px;
+  margin: 12px 7px;
+  background-color: #646671;
+}
+
+#cutRanges {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+#cutRanges > div {
+  position: absolute;
+  background-color: #ff403b;
+  height: 100%;
+}
+
+#cutCursor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background-color: white;
+  border: 1px solid #000;
+  border-radius: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
 #silence {
   border: 1px solid var(--line);
   border-radius: 10px;

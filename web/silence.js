@@ -67,6 +67,55 @@ async function analyzeClip(asset, id) {
   }
 }
 
+function showCuts(vid, cuts) {
+  const track = $('cutTrack');
+  const container = $('cutRanges');
+  const cursor = $('cutCursor');
+  let rafId;
+  let active = true;
+
+  const updateCursor = () => {
+    if (!active) return;
+    const percent = (vid.currentTime / vid.duration) * 100;
+    cursor.style.left = `${percent}%`;
+    rafId = requestAnimationFrame(updateCursor);
+  };
+
+  const renderCuts = () => {
+    container.replaceChildren();
+    const duration = vid.duration;
+    if (!Number.isFinite(duration) || duration <= 0) {
+      vid.addEventListener('durationchange', renderCuts, { once: true });
+      return;
+    }
+
+    cuts.forEach(([start, end]) => {
+      const div = document.createElement('div');
+      div.style.left = `${(start / duration) * 100}%`;
+      div.style.width = `${((end - start) / duration) * 100}%`;
+      container.appendChild(div);
+    });
+
+    track.hidden = false;
+    updateCursor();
+  };
+
+  if (vid.readyState >= 1) {
+    renderCuts();
+  } else {
+    vid.addEventListener('loadedmetadata', renderCuts, { once: true });
+  }
+
+  return function cleanup() {
+    active = false;
+    cancelAnimationFrame(rafId);
+    vid.removeEventListener('durationchange', renderCuts);
+    vid.removeEventListener('loadedmetadata', renderCuts);
+    track.hidden = true;
+    container.replaceChildren();
+  };
+}
+
 function togglePreview(cuts) {
   const btn = $('preview'), vid = $('media');
   if (!vid) return toast('Anteprima non disponibile');
@@ -75,10 +124,12 @@ function togglePreview(cuts) {
   btn.setAttribute('aria-pressed', 'true');
   btn.textContent = "Ferma anteprima";
   vid.currentTime = 0;
+  const hideCuts = showCuts(vid, cuts);
 
   let interval;
   const stop = () => {
     clearInterval(interval);
+    hideCuts();
     vid.pause();
     vid.removeEventListener('ended', onEnded);
     btn.setAttribute('aria-pressed', 'false');
