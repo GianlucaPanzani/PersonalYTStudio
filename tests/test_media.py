@@ -120,3 +120,19 @@ def test_streamed_progress():
     run([sys.executable, "-c", "import sys; print('progress = 42%', file=sys.stderr)"],
         on_stderr=lines.append)
     assert [line.strip() for line in lines] == [b"progress = 42%"]
+
+
+def test_silence_export(make_video, tmp_path):
+    from studio.media.silence import analyze, render
+
+    cat, video = make_video(audio=True)
+    plan = analyze(video, cat, -35, 0.3, 0.1)
+    assert len(plan["cuts"]) == 2
+    assert plan["removed"] == pytest.approx(0.8, abs=0.05)
+    assert analyze(video, cat, -35, 1, 0.1)["cuts"] == []
+
+    path = render(video, cat, plan["keep"], tmp_path)
+    duration = float(subprocess.check_output(
+        ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', str(path)]
+    ))
+    assert duration == pytest.approx(1.2, abs=0.12)

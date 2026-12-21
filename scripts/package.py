@@ -35,6 +35,7 @@ studio/api/README.md
 studio/api/__init__.py
 studio/api/app.py
 studio/api/assets.py
+studio/api/silence.py
 studio/api/editorial.py
 studio/api/jobs.py
 studio/api/references.py
@@ -80,6 +81,7 @@ studio/media/audio.py
 studio/media/frames.py
 studio/media/probe.py
 studio/media/runner.py
+studio/media/silence.py
 studio/speech/README.md
 studio/speech/__init__.py
 studio/speech/normalize.py
@@ -117,6 +119,7 @@ web/explorer.js
 web/index.html
 web/mark.svg
 web/player.js
+web/silence.js
 web/styles.css
 web/thumbnails.js
 """.split()

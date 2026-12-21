@@ -35,12 +35,14 @@ export function picture(url,alt){const im=node('img');im.alt=alt;im.src=url;retu
 let token, timer
 export const url=a=>'/api/v1/assets/'+a.id+'/content'
 export async function api(path,body,method=body===undefined?'GET':'POST'){
+  if (method !== 'GET' && !token) await api('health')
   const headers={}
   if(method!=='GET')headers['X-Studio-Token']=token
   if(body!==undefined && !(body instanceof FormData)){
     headers['Content-Type']='application/json';body=JSON.stringify(body)
   }
   const r=await fetch('/api/v1/'+path,{method,headers,body})
+  if (r.ok && r.headers.get('content-type')?.startsWith('video/mp4')) return r.blob()
   const data=await r.json()
   if(!r.ok)throw Object.assign(new Error(data.message||'Errore del server'),data)
   if(path==='health')token=data.token

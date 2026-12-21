@@ -1,5 +1,6 @@
 import {$,api,icon,node,copy,picture,run,ask,toast} from './api.js'
 import {play} from './player.js'
+import {setupSilence} from './silence.js'
 import {explorer} from './explorer.js'
 
 for(const el of document.querySelectorAll('[data-icon]'))el.replaceWith(icon(el.dataset.icon))
@@ -9,7 +10,7 @@ const refresh=explorer(select,()=>current)
 function select(asset){
   const key=asset.id+':'+asset.version
   if(!sessions.has(key))sessions.set(key,{asset,refs:[],instructions:'',screenshots:true})
-  current=sessions.get(key);play(current);render()
+  current=sessions.get(key);play(current);setupSilence(asset);render()
 }
 function showProgress(s){
   const job=s?.job,stage=job?.stage||'preparazione'

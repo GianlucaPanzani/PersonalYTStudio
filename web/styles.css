@@ -59,3 +59,43 @@ a.shortcut .tile{color:var(--red)}
 #download{display:grid;place-items:center;border-radius:8px;background:#a0e6c6;color:#10271c;font-size:13px;font-weight:650;text-decoration:none;padding:10px 4px}
 #download:hover{background:#bcf5dc}
 .tools .local{margin-top:18px}
+#silence {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 1rem;
+}
+
+#silence summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#silence #exportSilence {
+  background-color: var(--red);
+  color: #17181d;
+}
+#silenceForm {
+  display: grid;
+  margin-top: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#silence label,
+#silence #cutInfo {
+  font-size: 12px;
+  color: var(--soft);
+}
+
+#silence input,
+#silence button {
+  padding: 4px 8px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 500px) {
+  #silenceForm {
+    grid-template-columns: 1fr;
+  }
+}
