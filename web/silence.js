@@ -307,7 +307,7 @@ async function runReview(state, notify) {
 
   state.retry = !!result.warning;
   state.reviewNote = result.warning
-    ? `${result.warning} · Risultati parziali e analisi rapida`
+    ? `Analisi LLM incompleta: ${result.warning}. Proposte LLM: ${result.items.filter(i => i.source === 'llm').length}. Sono inclusi i suggerimenti dell’analisi rapida.`
     : `Proposte LLM: ${result.items.filter(i => i.source === 'llm').length}`;
 
   state.cached = result.cached;

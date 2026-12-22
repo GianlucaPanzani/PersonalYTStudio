@@ -138,6 +138,14 @@ def local_config():
             key = key or env.get("LLAMA_API_KEY")
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
+    if not model or not key:
+        try:
+            path = Path(__file__).resolve().parents[2] / ".cache" / "llm-config.json"
+            fallback = json.loads(path.read_text(encoding="utf-8-sig"))
+            model = model or fallback.get("LLAMA_MODEL")
+            key = key or fallback.get("LLAMA_API_KEY")
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
     if not isinstance(model, str) or not model or not isinstance(key, str) or not key:
         raise StudioError(ErrorCode.MODEL_UNAVAILABLE, "Configura il modello locale e la chiave di accesso.")
     return model, key
