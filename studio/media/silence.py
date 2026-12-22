@@ -28,13 +28,13 @@ def parse_silences(log: str, duration: float) -> list[tuple[float, float]]:
     return silences
 
 
-def cut_plan(silences: list[tuple[float, float]], duration: float, margin: float) -> dict:
+def cut_plan(silences: list[tuple[float, float]], duration: float, margin: float, *, minimum_cut=0.05) -> dict:
     cuts = []
     removed_duration = 0.0
     for start, end in silences:
         cut_start = start + margin if start > 0 else 0.0
         cut_end = end - margin if end < duration else duration
-        if cut_end - cut_start >= 0.05 or (cut_start == 0 and cut_end == duration):
+        if cut_end - cut_start >= minimum_cut or (cut_start == 0 and cut_end == duration):
             cuts.append((cut_start, cut_end))
             removed_duration += cut_end - cut_start
 
@@ -47,6 +47,21 @@ def cut_plan(silences: list[tuple[float, float]], duration: float, margin: float
     if current_pos < duration:
         keep.append((current_pos, duration))
     return {"cuts": cuts, "keep": keep, "removed": removed_duration}
+
+
+def explicit_plan(cuts, duration):
+    valid = []
+    for s, e in sorted(cuts):
+        if not (0 <= s < e <= duration + 0.1 and s < duration):
+            raise StudioError(ErrorCode.INVALID_INPUT, "Taglio fuori durata.")
+        valid.append([s, min(e, duration)])
+    merged = []
+    for s, e in valid:
+        if not merged or s > merged[-1][1]:
+            merged.append([s, e])
+        else:
+            merged[-1][1] = max(merged[-1][1], e)
+    return cut_plan(merged, duration, 0, minimum_cut=0)
 
 
 def audio_filter(video) -> str:
@@ -144,6 +159,9 @@ def render(video, catalog, keep, folder):
 
     graph_path = folder / "graph.txt"
     output_path = folder / "montaggio.mp4"
+    if not video.tracks:
+        media_command(catalog, video.asset, timeout=14400, after=["-map", f"0:{video.index}", *ENCODING, str(output_path)])
+        return output_path
     graph_path.write_text(edit_graph(video, keep), encoding="utf-8")
     media_command(
         catalog, video.asset, timeout=14400,

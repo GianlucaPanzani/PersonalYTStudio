@@ -35,6 +35,7 @@ studio/api/README.md
 studio/api/__init__.py
 studio/api/app.py
 studio/api/assets.py
+studio/api/restarts.py
 studio/api/silence.py
 studio/api/editorial.py
 studio/api/jobs.py

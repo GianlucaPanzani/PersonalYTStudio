@@ -10,7 +10,7 @@ const refresh=explorer(select,()=>current)
 function select(asset){
   const key=asset.id+':'+asset.version
   if(!sessions.has(key))sessions.set(key,{asset,refs:[],instructions:'',screenshots:true})
-  current=sessions.get(key);play(current);setupSilence(asset);render()
+  current=sessions.get(key);play(current);setupSilence(current);render()
 }
 function showProgress(s){
   const job=s?.job,stage=job?.stage||'preparazione'

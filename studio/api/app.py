@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from studio.core import Error, ErrorCode, StudioError
-from . import assets, editorial, jobs, references, silence, status, thumbnails
+from . import assets, editorial, jobs, references, restarts, silence, status, thumbnails
 
 PREFIX = "/api/v1"
 HOST = "127.0.0.1:8765"
@@ -63,6 +63,6 @@ def create_app(catalog, queue, health, *, lifespan=None):
     async def unexpected(request, exc):
         return failure(ErrorCode.INTERNAL, "Errore del servizio locale.", 500)
 
-    for module in (status, assets, references, jobs, editorial, thumbnails, silence):
+    for module in (status, assets, references, jobs, editorial, thumbnails, silence, restarts):
         app.include_router(module.router, prefix=PREFIX)
     return app

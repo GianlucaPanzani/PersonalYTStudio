@@ -2,7 +2,7 @@ import { $, api, toast } from './api.js';
 
 let revision = 0;
 let plan = null;
-let stopPreview = () => {};
+
 
 const formatSize = (b) => {
   if (b == null) return 'non disponibile';
@@ -16,161 +16,302 @@ const showEstimate = (r) => {
   $('exportStats').textContent = `Durata finale ${d} · MP4 stimato ${formatSize(r.estimated_bytes)}`;
 };
 
-export function setupSilence(asset) {
-  $('silence').hidden = asset.kind !== 'video';
+function mergeCuts(ranges) {
+    if (!ranges.length) return [];
+    const sorted = [...ranges].sort((a, b) => a[0] - b[0]);
+    return sorted.reduce((acc, curr) => {
+        const last = acc[acc.length - 1];
+        if (last && curr[0] <= last[1]) last[1] = Math.max(last[1], curr[1]);
+        else acc.push([...curr]);
+        return acc;
+    }, []);
+}
 
-  const reset = () => {
-    ++revision;
-    stopPreview();
-    plan = null;
-    $('exportStats').textContent = '';
-    $('exportResult').textContent = '';
-    $('pickExport').disabled = true;
-    $('preview').disabled = true;
-    $('exportSilence').disabled = true;
-    $('analyze').disabled = false;
-    $('cutInfo').textContent = 'Analisi ed esportazione usano la prima traccia audio.';
-  };
+function skipCut(vid, cuts) {
+    if (vid.paused || vid.seeking) return;
+    const cut = cuts.find(c => vid.currentTime >= c[0] && vid.currentTime < c[1]);
+    if (cut) vid.currentTime = Math.min(cut[1], vid.duration);
+}
 
-  reset();
+function paintTimeline(vid, cuts, seconds) {
+    const canvas = document.getElementById('cutTrack'), ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    if (!Number.isFinite(vid.duration) || !vid.duration) return;
 
-  $('silenceForm').oninput = reset;
+    const left = seconds ? vid.currentTime - seconds / 2 : 0;
+    const scale = w / (seconds || vid.duration);
+    const x = t => (t - left) * scale;
 
-  $('silenceForm').onsubmit = (e) => {
-    e.preventDefault();
-    reset();
-    analyzeClip(asset, revision);
-  };
+    // Fondo scuro
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(0, 0, w, h);
 
+    // Tratto video grigio
+    ctx.fillStyle = '#444';
+    ctx.fillRect(x(0), 3, vid.duration * scale, h - 6);
+
+    // Tagli rossi
+    ctx.fillStyle = '#ff0000';
+    for (const [start, end] of cuts) {
+        ctx.fillRect(x(start), 3, (end - start) * scale, h - 6);
+    }
+
+    // Puntatore bianco
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x(vid.currentTime) - 1, 0, 2, h);
+}
+
+let frame, audition;
+function setTimeline(visible) {
+  $('timeline').hidden = !visible;
+  $('preview').setAttribute('aria-pressed', String(visible));
+  $('preview').textContent = visible ? 'Nascondi barra di taglio' : 'Visualizza barra di taglio';
+  cancelAnimationFrame(frame);
+  if (!visible) return;
+  const vid = $('media'), canvas = $('cutTrack');
+  function tick() {
+    if (!vid?.isConnected) return;
+    if (canvas.width !== canvas.clientWidth) canvas.width = canvas.clientWidth;
+    const cuts = audition?.cuts ?? plan.cuts;
+    if (audition && vid.currentTime >= audition.end && !vid.seeking) {
+      vid.pause();
+      audition = null;
+    }
+    else skipCut(vid, cuts);
+    paintTimeline(vid, audition?.display ?? cuts, $('zoomOn').checked ? +$('zoomSeconds').value : 0);
+    frame = requestAnimationFrame(tick);
+  }
+  tick();
+}
+function stopPreview() {
+  audition = null;
+  $('media')?.pause();
+}
+function zoom(seconds) {
+  $('zoomOn').checked = true;
+  $('zoomSeconds').value = seconds;
+  $('zoomValue').textContent = seconds + ' s';
+}
+$('zoomSeconds').oninput = e => zoom(+e.target.value);
+$('cutTrack').onclick = e => {
+  const vid = $('media');
+  const ratio = e.offsetX / e.currentTarget.clientWidth;
+  if (!Number.isFinite(vid.duration)) return;
+  const t = $('zoomOn').checked ? vid.currentTime + (ratio - 0.5) * +$('zoomSeconds').value : ratio * vid.duration;
+  vid.currentTime = Math.max(0, Math.min(vid.duration, t));
+};
+$('fullPreview').onclick = () => {
+  stopPreview();
+  const vid = $('media');
+  vid.currentTime = 0;
+  vid.play().catch(() => toast('Anteprima non disponibile'));
+};
+
+let current, generation = 0;
+function refreshPlan() {
+  const cuts = mergeCuts([...current.silences, ...current.approved]);
+  const removed = cuts.reduce((total,[start,end]) => total + end - start, 0);
+  const duration = Math.max(0, current.duration - removed);
+  plan = { cuts, removed, body: {version: current.asset.version, cuts} };
+  $('exportSilence').disabled = $('pickExport').disabled = !duration;
+  $('clearSilence').disabled = !current.silences.length;
+  $('exportResult').textContent = '';
+  refreshStats();
+}
+
+async function estimateClip(state) {
+  if (state.rate || state.estimating) return;
+  state.estimating = true;
+  try {
+    const r = await api('assets/' + state.asset.id + '/silence', {
+      version: state.asset.version,
+      cuts: []
+    });
+    if (r.duration && r.estimated_bytes) {
+      state.rate = r.estimated_bytes / r.duration;
+    }
+    if (current === state && state.rate && !$('editing').hidden) refreshStats();
+  } catch {
+    // L'anteprima è disponibile anche se fallisce la stima.
+  } finally {
+    state.estimating = false;
+  }
+}
+
+function refreshStats() {
+  const {cuts, removed} = plan;
+  const duration = Math.max(0, current.duration - removed);
+  showEstimate({duration, estimated_bytes: current.rate ? duration * current.rate : null});
+  $('exportStats').textContent += ' · ' + cuts.length + (cuts.length === 1 ? ' taglio · ' : ' tagli · ') + removed.toFixed(1) + ' s rimossi';
+}
+
+export function setupSilence(session) {
+  ++revision;
+  ++generation;
+  setTimeline(false);
+  stopPreview();
+  const asset = session.asset;
+  $('editing').hidden = asset.kind !== 'video';
+  if ($('editing').hidden) return;
+  current = session.edit ??= {asset, silences: [], approved: [], duration: (session.duration || 0)/1000};
+  const state = current;
+  const vid = $('media');
+  vid.addEventListener('loadedmetadata', () => {
+    if (vid.isConnected && Number.isFinite(vid.duration)) {
+      state.duration = vid.duration;
+      refreshPlan();
+    }
+  }, {once:true});
   $('preview').onclick = () => {
-    if (plan) togglePreview(plan.cuts);
+    if (audition) stopPreview();
+    setTimeline($('timeline').hidden);
   };
-
   $('exportName').value = asset.relative_path.split('/').pop().replace(/\.[^.]+$/, '') + '-silentiated.mp4';
   $('pickExport').hidden = typeof window.showSaveFilePicker !== 'function';
   $('exportSilence').onclick = () => downloadClip(asset, false);
   $('pickExport').onclick = () => downloadClip(asset, true);
-}
-
-async function analyzeClip(asset, id) {
-  $('analyze').disabled = true;
-  $('cutInfo').textContent = 'Analisi in corso...';
-
-  try {
-    const body = {
-      version: asset.version,
-      threshold: $('threshold').valueAsNumber,
-      minimum: $('minimum').valueAsNumber,
-      margin: $('margin').valueAsNumber
-    };
-
-    const result = await api('assets/' + asset.id + '/silence', body);
-    if (id !== revision) return;
-
-    if (!result.keep.length || !result.cuts.length) {
-      $('cutInfo').textContent = result.keep.length ? 'Nessuna pausa da tagliare con questi parametri.' : 'Tutta la traccia risulta silenziosa. Abbassa la soglia.';
-      return;
-    }
-
-    plan = { ...result, body };
-    showEstimate(result);
-    $('pickExport').disabled = false;
-    $('cutInfo').textContent = `Tagli: ${result.cuts.length} | Risparmio: ${result.removed.toFixed(2)}s`;
-    $('preview').disabled = false;
-    $('exportSilence').disabled = false;
-  } catch (e) {
-    if (id === revision) $('cutInfo').textContent = e.message;
-  } finally {
-    if (id === revision) $('analyze').disabled = false;
+  $('analyze').disabled = false;
+  $('cutInfo').textContent = state.note || 'Analisi ed esportazione usano la prima traccia audio.';
+  for (const key of ['threshold','minimum','margin']) {
+    $(key).value = state.params?.[key] ?? $(key).defaultValue;
   }
-}
-
-function showCuts(vid, cuts) {
-  const track = $('cutTrack');
-  const container = $('cutRanges');
-  const cursor = $('cutCursor');
-  let rafId;
-  let active = true;
-
-  const updateCursor = () => {
-    if (!active) return;
-    const percent = (vid.currentTime / vid.duration) * 100;
-    cursor.style.left = `${percent}%`;
-    rafId = requestAnimationFrame(updateCursor);
-  };
-
-  const renderCuts = () => {
-    container.replaceChildren();
-    const duration = vid.duration;
-    if (!Number.isFinite(duration) || duration <= 0) {
-      vid.addEventListener('durationchange', renderCuts, { once: true });
-      return;
-    }
-
-    cuts.forEach(([start, end]) => {
-      const div = document.createElement('div');
-      div.style.left = `${(start / duration) * 100}%`;
-      div.style.width = `${((end - start) / duration) * 100}%`;
-      container.appendChild(div);
-    });
-
-    track.hidden = false;
-    updateCursor();
-  };
-
-  if (vid.readyState >= 1) {
-    renderCuts();
-  } else {
-    vid.addEventListener('loadedmetadata', renderCuts, { once: true });
+  function clearSilences() {
+    ++revision;
+    state.silences = [];
+    state.params = null;
+    $('analyze').disabled = false;
+    state.note = $('cutInfo').textContent = 'Analizza per applicare i tagli delle pause.';
+    refreshPlan();
   }
-
-  return function cleanup() {
-    active = false;
-    cancelAnimationFrame(rafId);
-    vid.removeEventListener('durationchange', renderCuts);
-    vid.removeEventListener('loadedmetadata', renderCuts);
-    track.hidden = true;
-    container.replaceChildren();
+  $('clearSilence').onclick = clearSilences;
+  $('silenceForm').oninput = clearSilences;
+  $('silenceForm').onsubmit = async e => {
+    e.preventDefault();
+    const id = ++revision;
+    $('analyze').disabled = true;
+    $('cutInfo').textContent = 'Analisi in corso…';
+    const params = {version:asset.version,threshold:$('threshold').valueAsNumber,
+      minimum:$('minimum').valueAsNumber,margin:$('margin').valueAsNumber};
+    try {
+      const result = await api('assets/'+asset.id+'/silence',params);
+      if (id !== revision) return;
+      state.params = params;
+      state.silences = result.keep.length ? result.cuts : [];
+      if (result.estimated_bytes) state.rate = result.estimated_bytes / result.duration;
+      state.note = $('cutInfo').textContent = !result.keep.length ? 'Tutta la traccia risulta silenziosa.' :
+        result.cuts.length ? result.cuts.length+(result.cuts.length===1?' pausa da rimuovere':' pause da rimuovere') : 'Nessuna pausa da tagliare.';
+      refreshPlan();
+    } catch (error) {
+      if (id === revision) $('cutInfo').textContent = error.message;
+    } finally {
+      if (id === revision) $('analyze').disabled = false;
+    }
   };
+  refreshPlan();
+  bindReview(state);
+  estimateClip(state);
 }
 
-function togglePreview(cuts) {
-  const btn = $('preview'), vid = $('media');
+function listen(item, mode) {
+  const vid = $('media');
   if (!vid) return toast('Anteprima non disponibile');
-  if (btn.getAttribute('aria-pressed') === 'true') return stopPreview();
+  stopPreview();
+  const range = [item.start, item.end];
+  zoom(Math.min(30, Math.max(3, Math.ceil(item.end - item.start + 5))));
+  audition = {
+    cuts: mode === 'edited' ? [range] : [],
+    display: [range],
+    end: Math.min(vid.duration, Math.max(item.resume || 0, item.end) + 3)
+  };
+  vid.currentTime = Math.max(0, item.start - 2);
+  setTimeline(true);
+  if (mode !== 'focus') {
+    vid.play().catch(() => toast("Errore durante la riproduzione"));
+  }
+}
 
-  btn.setAttribute('aria-pressed', 'true');
-  btn.textContent = "Ferma anteprima";
-  vid.currentTime = 0;
-  const hideCuts = showCuts(vid, cuts);
+function renderReview() {
+  stopPreview();
+  refreshPlan();
+  const i = current.decisions.length, item = current.items[i];
+  $('undo').disabled = !i;
+  $('proposal').hidden = !item;
+  const totalRemoved = mergeCuts(current.approved).reduce((sum, [s, e]) => sum + e - s, 0).toFixed(2);
+  const statusText = item ? 'Proposta ' + (i + 1) + '/' + current.items.length : 'Revisione completata';
+  $('reviewStatus').textContent = statusText + ' · Tagli approvati ' + current.approved.length + ' · ' + totalRemoved + ' s rimossi';
+  if (!item) return;
+  $('reason').textContent = item.reason;
+  $('discarded').textContent = item.before;
+  $('retained').textContent = item.after;
+  $('cutStart').value = item.start.toFixed(2);
+  $('cutEnd').value = item.end.toFixed(2);
+  listen(item, 'focus');
+}
 
-  let interval;
-  const stop = () => {
-    clearInterval(interval);
-    hideCuts();
-    vid.pause();
-    vid.removeEventListener('ended', onEnded);
-    btn.setAttribute('aria-pressed', 'false');
-    btn.textContent = "Anteprima";
-    stopPreview = () => {};
+function bindReview(state) {
+  const button = $('findErrors');
+  function showState() {
+    button.disabled = !!state.loading;
+    $('review').hidden = !state.items && !state.loading && !state.failure;
+    $('proposal').hidden = true;
+    $('undo').disabled = true;
+    if (state.items?.length) renderReview();
+    else $('reviewStatus').textContent = state.failure || (state.loading
+      ? 'Trascrizione e ricerca delle ripetizioni in corso…'
+      : 'Nessuna ripetizione rilevata.');
+  }
+  showState();
+  button.onclick = async () => {
+    if (state.items?.length) {
+      renderReview();
+      return;
+    }
+    const {id, version} = state.asset;
+    state.loading = true;
+    state.failure = '';
+    showState();
+    try {
+      state.items = await api('assets/'+id+'/restarts', {asset_id:id, version});
+      state.decisions = [];
+    } catch (error) {
+      state.failure = error.message;
+    } finally {
+      state.loading = false;
+      if (current === state && !$('editing').hidden) showState();
+    }
+  };
+  const item = () => state.items[state.decisions.length];
+  function adjust() {
+    const start = $('cutStart').valueAsNumber, end = $('cutEnd').valueAsNumber;
+    if (!(start >= 0 && end > start && end <= state.duration + 0.005)) {
+      toast('Imposta inizio e fine entro la durata del video.');
+      return false;
+    }
+    Object.assign(item(), {start, end:Math.min(end,state.duration)});
+    return true;
+  }
+  $('original').onclick = () => { if (adjust()) listen(item(), 'original'); };
+  $('edited').onclick = () => { if (adjust()) listen(item(), 'edited'); };
+  for (const field of ['cutStart','cutEnd']) {
+    $(field).onchange = () => { if (adjust()) listen(item(), 'focus'); };
+  }
+  $('approve').onclick = () => {
+    if (!adjust()) return;
+    const { start, end } = item();
+    state.approved.push([start, end]);
+    state.decisions.push(true);
+    renderReview();
   };
 
-  const onEnded = () => stop();
-  vid.addEventListener('ended', onEnded);
+  $('reject').onclick = () => {
+    state.decisions.push(false);
+    renderReview();
+  };
 
-  interval = setInterval(() => {
-    if (vid.seeking) return;
-    const cut = cuts.find(([start, end]) => vid.currentTime >= start && vid.currentTime < end);
-    if (cut) vid.currentTime = cut[1];
-  }, 25);
-
-  stopPreview = stop;
-  vid.play().catch(() => {
-    if (stopPreview === stop) {
-      stop();
-      toast('Anteprima non disponibile');
-    }
-  });
+  $('undo').onclick = () => {
+    if (state.decisions.pop() === true) state.approved.pop();
+    renderReview();
+  };
 }
 
 async function saveClip(asset, body, filename, folder, pick) {
@@ -196,7 +337,7 @@ async function downloadClip(asset, pick = false) {
   if (!$('exportName').reportValidity()) return;
   if (!pick && !$('exportFolder').reportValidity()) return;
   stopPreview();
-  const startRevision = revision;
+  const startRevision = generation;
   const settings = $('exportSettings'), resultEl = $('exportResult'), spinner = $('exportBusy');
   settings.disabled = true;
   spinner.hidden = false;
@@ -210,6 +351,21 @@ async function downloadClip(asset, pick = false) {
     settings.disabled = false;
     spinner.hidden = true;
   }
-  if (startRevision === revision) resultEl.textContent = message;
+  if (startRevision === generation) resultEl.textContent = message;
   else toast(message);
 }
+
+document.addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
+  if (e.target.matches('input, textarea, select') || e.target.isContentEditable) return;
+  if (['editing', 'review', 'proposal'].some(id => document.getElementById(id)?.hidden)) return;
+  const k = e.key.toLowerCase();
+  if (!['a', 's', ' '].includes(k)) return;
+  e.preventDefault();
+  if (k === ' ') {
+    const v = document.getElementById('media');
+    if (!v) return;
+    if (v.paused) v.play().catch(() => toast('Riproduzione non disponibile'));
+    else v.pause();
+  } else document.getElementById(k === 'a' ? 'approve' : 'reject').click();
+});

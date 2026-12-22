@@ -21,9 +21,14 @@
  <section class="center">
   <div class="row"><h1 id="filename">Anteprima</h1><span id="resolution"></span></div>
   <div id="screen"><div id="empty">Seleziona un file dalla libreria</div></div>
-  <div id="cutTrack" hidden role="img" aria-label="Le parti rosse indicano le pause saltate">
-    <div id="cutRanges"></div>
-    <span id="cutCursor"></span>
+  <div id="timeline" hidden>
+    <canvas id="cutTrack" height="24" aria-label="Tagli in rosso"></canvas>
+    <div class="row">
+      <label><input type="checkbox" id="zoomOn"> Zoom</label>
+      <input type="range" id="zoomSeconds" min="3" max="30" step="1" value="10" aria-label="Secondi visibili">
+      <output id="zoomValue">10 s</output>
+      <button id="fullPreview" type="button">Anteprima completa</button>
+    </div>
   </div>
   <div id="transport" class="row"><button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi"><i data-icon="back"></i></button>
    <output id="time">00:00</output><span class="slash">/</span><span id="duration">00:00</span>
@@ -38,16 +43,48 @@
     <option value="2">2×</option>
    </select>
 </div>
-  <details id="silence" hidden>
+  <section id="editing" hidden>
+    <div class="row" id="editActions">
+      <button id="preview" type="button" aria-pressed="false">Visualizza barra di taglio</button>
+      <button id="findErrors">Trova errori</button>
+    </div>
+    <section id="review" hidden>
+    <p id="reviewStatus" role="status"></p>
+    <div id="proposal">
+      <strong id="reason"></strong>
+      <p id="discarded"></p>
+      <p id="retained"></p>
+
+      <div class="row">
+        <button id="original">Ascolta originale</button>
+        <button id="edited">Ascolta con taglio</button>
+      </div>
+
+      <details>
+        <summary>Regola taglio</summary>
+        <label>Inizio (s) <input id="cutStart" type="number" step="0.01" min="0" required></label>
+        <label>Fine (s) <input id="cutEnd" type="number" step="0.01" min="0" required></label>
+      </details>
+
+      <div class="row">
+        <button id="approve">Approva e avanti (A)</button>
+        <button id="reject">Salta e avanti (S)</button>
+      </div>
+    </div>
+
+    <button id="undo">Annulla ultima decisione</button>
+  </section>
+  <details id="silence">
     <summary>Rimozione silenzi</summary>
     <form id="silenceForm">
       <label>Soglia (dB) <input type="number" id="threshold" min="-80" max="-5" value="-35" step="1" required></label>
       <label>Pausa minima (s) <input type="number" id="minimum" min="0.1" max="10" value="0.6" step="0.05" required></label>
       <label>Margine (s) <input type="number" id="margin" min="0" max="2" value="0.15" step="0.01" required></label>
       <button type="submit" id="analyze">Analizza</button>
-      <button type="button" id="preview" disabled>Anteprima</button>
+      <button type="button" id="clearSilence">Ripristina silenzi</button>
     </form>
     <p id="cutInfo" role="status">Analisi ed esportazione usano la prima traccia audio.</p>
+  </details>
     <div id="exportStats"></div>
     <fieldset id="exportSettings">
       <legend>Esportazione MP4</legend>
@@ -74,7 +111,7 @@
       Esportazione in corso…
     </div>
     <p id="exportResult" role="status"></p>
-  </details>
+  </section>
   <section class="files">
    <div class="row"><button id="up" class="icon" aria-label="Cartella superiore"><i data-icon="back"></i></button><h2 id="dir">File</h2><span id="count"></span>
     <label class="search"><i data-icon="search"></i><input id="filter" type="search" placeholder="Cerca nella cartella" aria-label="Cerca nella cartella"></label>

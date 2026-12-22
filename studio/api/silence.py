@@ -11,13 +11,14 @@ from studio.core.schemas import Contract, Text
 from studio.library.paths import directory
 from studio.library.video_export import export_target, publish_video
 from studio.media import probe
-from studio.media.silence import analyze, estimate_size, render
+from studio.media.silence import analyze, estimate_size, explicit_plan, render
 
 router = APIRouter()
 
 
 class SilenceOptions(Contract):
     version: Text
+    cuts: list[tuple[float, float]] | None = Field(None, max_length=5000)
     threshold: float = Field(-35, ge=-80, le=-5)
     minimum: float = Field(0.6, ge=0.1, le=10)
     margin: float = Field(0.15, ge=0, le=2)
@@ -29,6 +30,12 @@ def plan_for(uid, options, request):
     if asset.kind != Kind.VIDEO:
         raise StudioError(ErrorCode.INVALID_INPUT, "Seleziona un video.")
     video = probe(catalog, asset)
+    if options.cuts is not None:
+        if not video.duration_ms or video.duration_ms <= 0:
+            raise StudioError(ErrorCode.INVALID_INPUT, "Durata video non valida.")
+        if len(options.cuts) > 0 and not video.tracks:
+            raise StudioError(ErrorCode.INVALID_INPUT, "Video senza tracce per elaborare tagli.")
+        return video, explicit_plan(options.cuts, video.duration_ms / 1000)
     plan = analyze(video, catalog, options.threshold, options.minimum, options.margin)
     return video, plan
 
@@ -50,7 +57,7 @@ def silence(uid: str, options: SilenceOptions, request: Request):
     video, plan = plan_for(uid, options, request)
     plan["duration"] = sum(end - start for start, end in plan["keep"])
     plan["estimated_bytes"] = None
-    if plan["keep"] and plan["cuts"]:
+    if video.tracks and plan["keep"] and (plan["cuts"] or options.cuts is not None):
         try:
             with TemporaryDirectory(dir=request.app.state.jobs.pipeline.cache.root) as tmp:
                 plan["estimated_bytes"] = estimate_size(
@@ -65,7 +72,7 @@ def silence(uid: str, options: SilenceOptions, request: Request):
 @router.post("/assets/{uid}/silence/export")
 def silence_export(uid: str, options: SilenceOptions, request: Request):
     video, plan = plan_for(uid, options, request)
-    if not plan["cuts"] or not plan["keep"]:
+    if not plan["keep"] or (options.cuts is None and not plan["cuts"]):
         raise StudioError(ErrorCode.INVALID_INPUT, "Nessun taglio esportabile.")
 
     tmp = TemporaryDirectory(dir=request.app.state.jobs.pipeline.cache.root)
@@ -92,7 +99,7 @@ def save_video(uid: str, options: SaveOptions, request: Request):
         if any(os.path.normcase(entry) == os.path.normcase(name) for entry in os.listdir(fd)):
             raise StudioError(ErrorCode.TARGET_EXISTS, "File già presente. Cambia nome.")
         video, plan = plan_for(uid, options, request)
-        if not plan["cuts"] or not plan["keep"]:
+        if not plan["keep"] or (options.cuts is None and not plan["cuts"]):
             raise StudioError(ErrorCode.INVALID_INPUT, "Nessun taglio esportabile.")
         with TemporaryDirectory(dir=request.app.state.jobs.pipeline.cache.root) as tmp:
             path = render(video, catalog, plan["keep"], Path(tmp))
