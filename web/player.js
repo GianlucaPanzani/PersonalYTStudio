@@ -10,18 +10,7 @@ export function seek(ms){
 }
 $('back').onclick=()=>seek(now()-5000)
 $('next').onclick=()=>seek(now()+5000)
-const speed = $('speed')
-function applySpeed(media) {
-  if (media) {
-    const rate = parseFloat(speed.value)
-    media.defaultPlaybackRate = rate
-    media.playbackRate = rate
-  }
-}
-speed.onchange = () => {
-  const media = $('media')
-  applySpeed(media)
-}
+let playbackRate = 1
 export function play(s){
   const a=s.asset, title=a.relative_path.split('/').pop()
   $('filename').textContent=title;$('filename').title=a.relative_path
@@ -43,16 +32,10 @@ export function play(s){
   media.onerror=()=>{
     if(media.isConnected)$('screen').replaceChildren(node('p','Anteprima non supportata dal browser.','hint'))
   }
-  applySpeed(media)
+  media.defaultPlaybackRate = playbackRate
+  media.playbackRate = playbackRate
   media.onratechange = () => {
-    if (!media.isConnected) return
-    const rate = media.playbackRate
-    const optionExists = Array.from(speed.options).some(opt => parseFloat(opt.value) === rate)
-    if (!optionExists) {
-      const displayRate = rate.toString().replace('.', ',') + '×'
-      speed.add(new Option(displayRate, String(rate)))
-    }
-    speed.value = String(rate)
+    if (media.isConnected) playbackRate = media.playbackRate
   }
   media.src=url(a)
   if(a.kind==='video')api('assets/'+a.id).then(info=>{
