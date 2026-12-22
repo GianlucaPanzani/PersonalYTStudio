@@ -59,15 +59,34 @@ a.shortcut .tile{color:var(--red)}
 #download{display:grid;place-items:center;border-radius:8px;background:#a0e6c6;color:#10271c;font-size:13px;font-weight:650;text-decoration:none;padding:10px 4px}
 #download:hover{background:#bcf5dc}
 .tools .local{margin-top:18px}
-#cutControls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+#transport {
+  display: flex;
+  flex-wrap: wrap;
 }
 
-#preview {
-    padding: 7px 10px;
+#timeGroup {
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+#cutControls {
+  display: contents;
+}
+
+#fullPreview {
+  margin-left: auto;
+}
+
+#speed {
+  margin-left: 0;
+}
+
+#preview, #fullPreview {
+  padding: 7px 9px;
+  font: 12px system-ui;
 }
 
 #preview[aria-pressed="true"] {
@@ -213,7 +232,25 @@ a.shortcut .tile{color:var(--red)}
   to { transform: rotate(360deg); }
 }
 #cutTrack { display:block; width:100%; height:40px; cursor:crosshair; border-radius:5px }
-#timeline .row { margin: 8px 0; justify-content: flex-end; }
+#exportStats {
+  flex: 1 1 180px;
+  text-align: right;
+  margin: 0;
+  line-height: 1.5;
+}
+
+#transport {
+  container-type: inline-size;
+}
+
+@container (max-width: 610px) {
+  #zoomControls {
+    order: 5;
+    flex-basis: 100%;
+    display: flex;
+    justify-content: center;
+  }
+}
 #editing #exportSilence {
   background-color: var(--red);
   color: #17181d;
@@ -246,3 +283,21 @@ a.shortcut .tile{color:var(--red)}
 #silenceForm label { display: grid; gap: 6px; }
 #reviewStatus { margin: 12px 0; }
 #proposal details { margin: 14px 0; }
+
+@container (max-width: 430px) {
+  #transport #preview,
+  #transport #fullPreview {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+    padding: 5px 3px;
+    gap: 3px;
+    font-size: 11px;
+    height: 48px;
+  }
+
+  #speed {
+    width: 60px;
+    min-width: 60px;
+  }
+}

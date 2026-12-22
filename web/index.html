@@ -23,11 +23,10 @@
   <div id="screen"><div id="empty">Seleziona un file dalla libreria</div></div>
   <div id="timeline" hidden>
     <canvas id="cutTrack" height="40" aria-label="Volume audio e tagli in rosso"></canvas>
-    <div class="row">
-      <button id="fullPreview" type="button">Anteprima completa</button>
-    </div>
   </div>
-  <div id="transport" class="row"><button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi" type="button">
+  <div id="transport" class="row">
+   <div id="timeGroup">
+   <button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi" type="button">
     <svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" fill="none">
       <path d="M9 7A12 12 0 1 0 16 4H12M16 1l-4 3 4 4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
       <text x="16" y="20" fill="currentColor" stroke="none" font-size="11" text-anchor="middle">-5</text>
@@ -40,15 +39,23 @@
       <text x="16" y="20" fill="currentColor" stroke="none" font-size="11" text-anchor="middle">+5</text>
     </svg>
   </button>
+   </div>
 <div id="cutControls" hidden>
-  <button id="preview" aria-pressed="false" aria-controls="timeline">Visualizza barra di taglio</button>
-  <fieldset id="zoomControls" disabled>
+    <button type="button" id="preview" aria-pressed="false" aria-controls="timeline">
+        <i data-icon="timeline"></i>Visualizza barra di taglio
+    </button>
+
+    <fieldset id="zoomControls" disabled>
     <label>
       <input type="checkbox" id="zoomOn"> Zoom
     </label>
     <input type="range" id="zoomSeconds" min="3" max="30" step="1" value="10" aria-label="Secondi visibili">
     <output id="zoomValue">10 s</output>
   </fieldset>
+
+    <button type="button" id="fullPreview">
+        <i data-icon="play"></i>Anteprima completa
+    </button>
 </div>
    <select id="speed" aria-label="Velocità di riproduzione" title="Velocità di riproduzione">
     <option value="0.5">0,5×</option>
@@ -101,7 +108,7 @@
       <label>Soglia (dB) <input type="number" id="threshold" min="-80" max="-5" value="-35" step="1" required></label>
       <label>Pausa minima (s) <input type="number" id="minimum" min="0.1" max="10" value="0.6" step="0.05" required></label>
       <label>Margine (s) <input type="number" id="margin" min="0" max="2" value="0.15" step="0.01" required></label>
-      <button type="submit" id="analyze">Analizza</button>
+      <button type="submit" id="analyze">Analizza parlato</button>
       <button type="button" id="clearSilence">Ripristina silenzi</button>
     </form>
     <p id="cutInfo" role="status">Analisi ed esportazione usano la prima traccia audio.</p>
@@ -109,7 +116,6 @@
 
     <details id="exportPanel">
         <summary>Esportazione</summary>
-        <div id="exportStats"></div>
         <fieldset id="exportSettings" aria-label="Destinazione">
 
       <label for="exportFolder">Cartella nella raccolta</label>
@@ -127,6 +133,7 @@
       <div class="row">
         <button type="button" id="exportSilence" disabled>Esporta MP4</button>
         <button type="button" id="pickExport" hidden disabled>Salva con nome…</button>
+        <div id="exportStats"></div>
       </div>
     </fieldset>
 

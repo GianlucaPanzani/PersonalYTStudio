@@ -6,6 +6,7 @@ export function node(tag,text,cls){
   return n
 }
 const shapes={
+ timeline:'M2 12h20M6 8v8M12 3v18M18 8v8',
  link:'M14 3h7v7M21 3L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
  disk:'M5 4h14l3 11v5H2v-5L5 4ZM2 14h20M6 17h1m3 0h1',
  settings:'M3 6h5m5 0h8M3 12h10m5 0h3M3 18h3m5 0h10M8 4h5v4H8zM13 10h5v4h-5zM6 16h5v4H6z',

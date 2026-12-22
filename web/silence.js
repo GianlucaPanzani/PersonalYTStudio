@@ -135,6 +135,7 @@ $('cutTrack').onclick = e => {
 };
 $('fullPreview').onclick = () => {
   stopPreview();
+  setTimeline(true);
   const vid = $('media');
   vid.currentTime = 0;
   vid.play().catch(() => toast('Anteprima non disponibile'));
