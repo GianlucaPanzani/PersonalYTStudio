@@ -292,3 +292,14 @@ a.shortcut .tile{color:var(--red)}
     height: 48px;
   }
 }
+
+#reviewActions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 1rem 0; }
+#reviewActions button { padding: 6px 12px; cursor: pointer; }
+#reviewActions .review-control { display: flex; align-items: center; gap: 4px; font-size: 0.9rem; cursor: pointer; }
+#reviewProgress { width: 100%; margin: 10px 0; display: block; }
+#reviewNote { font-size: 0.85rem; margin-top: 5px; min-height: 1.2em; }
+@media (max-width: 480px) {
+  #reviewActions { flex-direction: column; align-items: flex-start; }
+}
+#reviewNote:empty { display: none; }
+#reviewActions { justify-content: flex-start; }

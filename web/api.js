@@ -35,14 +35,46 @@ export function button(text,action,symbol,cls=''){
 export function picture(url,alt){const im=node('img');im.alt=alt;im.src=url;return im}
 let token, timer
 export const url=a=>'/api/v1/assets/'+a.id+'/content'
-export async function api(path,body,method=body===undefined?'GET':'POST'){
+async function readReview(response, onProgress) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let partialLine = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      partialLine += value;
+      const lines = partialLine.split("\n");
+      partialLine = lines.pop();
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line);
+        if (Array.isArray(event.items)) return event;
+        onProgress(event);
+      }
+    }
+
+    if (partialLine.trim()) {
+      const event = JSON.parse(partialLine);
+      if (Array.isArray(event.items)) return event;
+    }
+    throw new Error("Risultato non ricevuto");
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function api(path,body,method=body===undefined?'GET':'POST',options={}){
   if (method !== 'GET' && !token) await api('health')
   const headers={}
   if(method!=='GET')headers['X-Studio-Token']=token
   if(body!==undefined && !(body instanceof FormData)){
     headers['Content-Type']='application/json';body=JSON.stringify(body)
   }
-  const r=await fetch('/api/v1/'+path,{method,headers,body})
+  const r=await fetch('/api/v1/'+path,{method,headers,body,signal:options.signal})
+  if (r.ok && options.onProgress) return readReview(r, options.onProgress)
   if (r.ok && r.headers.get('content-type')?.startsWith('video/mp4')) return r.blob()
   const data=await r.json()
   if(!r.ok)throw Object.assign(new Error(data.message||'Errore del server'),data)

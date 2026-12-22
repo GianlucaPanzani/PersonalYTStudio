@@ -61,7 +61,16 @@
 <section id="editing" hidden>
     <details id="errorsPanel">
         <summary>Trova errori</summary>
+      <div class="row" id="reviewActions">
         <button id="findErrors">Analizza parlato</button>
+        <label class="review-control">
+          <input type="checkbox" id="useLLM" checked> Usa LLM locale
+        </label>
+        <button id="cancelReview" hidden>Interrompi</button>
+      </div>
+
+      <progress id="reviewProgress" value="0" max="1" aria-label="Progresso analisi parlato" hidden></progress>
+      <p id="reviewNote" role="status"></p>
         <section id="review" hidden>
     <p id="reviewStatus" role="status"></p>
     <div id="proposal">

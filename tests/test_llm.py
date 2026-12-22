@@ -73,3 +73,18 @@ def test_editorial_http_contract(tmp_path):
         draft = generate(model, speech, 40000)
     assert [c["format"]["title"] for c in calls] == ["Overview", "Titles", "Description", "Selection"]
     assert draft.summary == "Importiamo il CSV." and draft.titles == [point["text"]]
+
+
+def test_restart_windows_and_merge():
+    from types import SimpleNamespace
+    from studio.llm.restarts import Reply, windows, suggestions
+    from studio.api.restarts import merge_suggestions
+
+    segments = [SimpleNamespace(start_ms=i*5000, end_ms=i*5000+4000, text=str(i)) for i in range(40)]
+    blocks = list(windows(segments))
+    reply = Reply(cuts=[dict(first=1, last=2, resume=3, reason="Correzione", confidence=0.9)])
+    items = list(suggestions(blocks[0], reply))
+    assert {i for block in blocks for i, s in block} == set(range(40))
+    assert blocks[1][0][0] < blocks[0][-1][0]
+    assert (items[0]["start"], items[0]["end"], items[0]["resume"]) == (5, 14, 15)
+    assert merge_suggestions([{"start": 6, "end": 10}], items) == items

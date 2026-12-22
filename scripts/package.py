@@ -75,6 +75,7 @@ studio/library/video_export.py
 studio/llm/README.md
 studio/llm/__init__.py
 studio/llm/client.py
+studio/llm/restarts.py
 studio/llm/outputs.py
 studio/llm/prompts.py
 studio/media/README.md

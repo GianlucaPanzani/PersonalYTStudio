@@ -269,13 +269,17 @@ function renderReview() {
   stopPreview();
   refreshPlan();
   const i = current.decisions.length, item = current.items[i];
+  $('useLLM').disabled = i > 0;
   $('undo').disabled = !i;
+  $('findErrors').textContent = current.retry && !i ? 'Riprova analisi' : 'Rivedi suggerimenti';
   $('proposal').hidden = !item;
   const totalRemoved = mergeCuts(current.approved).reduce((sum, [s, e]) => sum + e - s, 0).toFixed(2);
   const statusText = item ? 'Proposta ' + (i + 1) + '/' + current.items.length : 'Revisione completata';
   $('reviewStatus').textContent = statusText + ' · Tagli approvati ' + current.approved.length + ' · ' + totalRemoved + ' s rimossi';
   if (!item) return;
-  $('reason').textContent = item.reason;
+  $('reason').textContent = item.source === 'llm'
+    ? 'LLM · Confidenza stimata ' + Math.round(item.confidence * 100) + '% · ' + item.reason
+    : item.reason;
   $('discarded').textContent = item.before;
   $('retained').textContent = item.after;
   $('cutStart').value = item.start.toFixed(2);
@@ -283,39 +287,107 @@ function renderReview() {
   listen(item, 'focus');
 }
 
+async function runReview(state, notify) {
+  const { id, version } = state.asset;
+  const base = `assets/${id}/restarts`;
+  const body = { asset_id: id, version };
+  const signal = state.controller.signal;
+
+  if (!state.useLLM) {
+    return await api(base, body, 'POST', { signal });
+  }
+
+  const result = await api(base + '/llm', body, 'POST', {
+    signal,
+    onProgress: ({ done, total }) => {
+      state.progress = { done, total };
+      notify();
+    }
+  });
+
+  state.retry = !!result.warning;
+  state.reviewNote = result.warning
+    ? `${result.warning} · Risultati parziali e analisi rapida`
+    : `Proposte LLM: ${result.items.filter(i => i.source === 'llm').length}`;
+
+  state.cached = result.cached;
+  return result.items;
+}
+
 function bindReview(state) {
+  state.useLLM ??= true;
+  $('useLLM').checked = state.useLLM;
+  function updateProgress() {
+    if (current !== state || $('editing').hidden) return;
+
+    $('reviewProgress').hidden = !state.loading;
+    $('cancelReview').hidden = !state.loading;
+
+    if (state.loading) {
+      if (state.progress?.total) {
+        $('reviewProgress').value = state.progress.done / state.progress.total;
+        $('reviewNote').textContent = `LLM locale · ${state.progress.done}/${state.progress.total} blocchi`;
+      } else {
+        $('reviewProgress').removeAttribute('value');
+        $('reviewNote').textContent = "Trascrizione in corso…";
+      }
+    } else {
+      $('reviewProgress').value = 1;
+      let msg = state.reviewNote || "";
+        if (state.cached > 0) msg += ` · Blocchi in cache: ${state.cached}`;
+      $('reviewNote').textContent = msg;
+    }
+  }
   const button = $('findErrors');
   function showState() {
+    updateProgress();
+    $('useLLM').disabled = !!state.loading || !!state.decisions?.length;
     button.disabled = !!state.loading;
+    button.textContent = state.items?.length && !state.retry ? 'Rivedi suggerimenti' : 'Analizza parlato';
     $('review').hidden = !state.items && !state.loading && !state.failure;
     $('proposal').hidden = true;
     $('undo').disabled = true;
     if (state.items?.length && $('errorsPanel').open) renderReview();
     else $('reviewStatus').textContent = state.failure || (state.loading
-      ? 'Trascrizione e ricerca delle ripetizioni in corso…'
+      ? ''
       : 'Nessuna ripetizione rilevata.');
   }
   $('errorsPanel').ontoggle = () => {
     if ($('errorsPanel').open && state.items?.length && $('proposal').hidden) showState();
     else if (!$('errorsPanel').open && audition) stopPreview();
   };
+  $('cancelReview').onclick = () => state.controller?.abort();
+  $('useLLM').onchange = () => {
+    stopPreview();
+    state.useLLM = $('useLLM').checked;
+    state.retry = false;
+    state.items = null;
+    state.failure = state.reviewNote = '';
+    state.cached = 0;
+    showState();
+  };
   showState();
   button.onclick = async () => {
-    if (state.items?.length) {
+    if (state.items?.length && (!state.retry || state.decisions.length)) {
       renderReview();
       return;
     }
-    const {id, version} = state.asset;
+    stopPreview();
+    state.controller = new AbortController();
     state.loading = true;
-    state.failure = '';
+    state.progress = null;
+    state.items = null;
+    state.cached = 0;
+    state.reviewNote = state.failure = '';
     showState();
     try {
-      state.items = await api('assets/'+id+'/restarts', {asset_id:id, version});
+      state.items = await runReview(state, updateProgress);
       state.decisions = [];
     } catch (error) {
-      state.failure = error.message;
+      state.failure = error.name === 'AbortError' ? 'Analisi interrotta. Puoi riprendere dai blocchi salvati.' : error.message;
     } finally {
       state.loading = false;
+      state.controller = null;
       if (current === state && !$('editing').hidden) showState();
     }
   };

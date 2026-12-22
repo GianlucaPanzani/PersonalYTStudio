@@ -1,7 +1,12 @@
+import json
 import re
 from difflib import SequenceMatcher
 
+import httpx
 from fastapi import APIRouter, Request
+from fastapi.responses import StreamingResponse
+
+from studio.llm.restarts import analyze_windows
 from studio.core import ErrorCode, Kind, StudioError
 from studio.core.schemas import Source
 
@@ -52,8 +57,7 @@ def internal_restart(segment):
     return None
 
 
-@router.post("/assets/{uid}/restarts")
-def restarts(uid: str, options: Source, request: Request):
+def transcript_segments(uid: str, options: Source, request: Request):
     if options.asset_id != uid:
         raise StudioError(ErrorCode.INVALID_INPUT, "L'ID dell'asset non corrisponde.")
 
@@ -63,7 +67,15 @@ def restarts(uid: str, options: Source, request: Request):
     if asset.kind != Kind.VIDEO:
         raise StudioError(ErrorCode.INVALID_INPUT, "Seleziona un video.")
 
-    segments = request.app.state.jobs.pipeline.speech.transcribe(asset).segments
+    return request.app.state.jobs.pipeline.speech.transcribe(asset).segments
+
+
+@router.post("/assets/{uid}/restarts")
+def restarts(uid: str, options: Source, request: Request):
+    return basic_suggestions(transcript_segments(uid, options, request))
+
+
+def basic_suggestions(segments):
     results = []
 
     for index, a in enumerate(segments):
@@ -81,3 +93,41 @@ def restarts(uid: str, options: Source, request: Request):
         if proposal:
             results.append(proposal)
     return results
+
+
+def merge_suggestions(basic, semantic):
+    sorted_semantic = sorted(semantic, key=lambda x: (-x.get('confidence', 0), x['start']))
+    merged = []
+    for item in (sorted_semantic + basic):
+        if not any(item["start"] < m["end"] and m["start"] < item["end"] for m in merged):
+            merged.append(item.copy())
+    return sorted(merged, key=lambda x: x["start"])
+
+
+def review_events(segments, folder):
+    basic = basic_suggestions(segments)
+    semantic, cached, warning = [], 0, None
+    try:
+        for event in analyze_windows(segments, folder):
+            semantic.extend(event.get("items", []))
+            cached += int(event.get("cached", False))
+            yield {"done": event["done"], "total": event["total"]}
+    except StudioError as exc:
+        warning = exc.message
+    except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError):
+        warning = "LLM non disponibile o risposta non valida"
+
+    yield {
+        "items": merge_suggestions(basic, semantic),
+        "warning": warning,
+        "cached": cached,
+        "basic_count": len(basic)
+    }
+
+
+@router.post("/assets/{uid}/restarts/llm")
+def llm_review(uid: str, options: Source, request: Request):
+    segments = transcript_segments(uid, options, request)
+    folder = request.app.state.jobs.pipeline.cache.root / "speech"
+    events = review_events(segments, folder)
+    return StreamingResponse((json.dumps(e) + "\n" for e in events), media_type="application/x-ndjson")
