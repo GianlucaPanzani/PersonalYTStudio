@@ -11,7 +11,7 @@ from studio.core.schemas import Contract, Text
 from studio.library.paths import directory
 from studio.library.video_export import export_target, publish_video
 from studio.media import probe
-from studio.media.silence import analyze, estimate_size, explicit_plan, render
+from studio.media.silence import analyze, estimate_size, explicit_plan, render, waveform
 
 router = APIRouter()
 
@@ -50,6 +50,16 @@ class TemporaryVideo(FileResponse):
             await super().__call__(scope, receive, send)
         finally:
             self.tmp.cleanup()
+
+
+@router.post("/assets/{uid}/waveform")
+def audio_levels(uid: str, options: SilenceOptions, request: Request):
+    catalog = request.app.state.catalog
+    asset = catalog.get_asset(uid, options.version)
+    if asset.kind != Kind.VIDEO:
+        raise StudioError(ErrorCode.INVALID_INPUT, "Seleziona un video.")
+    with TemporaryDirectory(dir=request.app.state.jobs.pipeline.cache.root) as tmp:
+        return waveform(probe(catalog, asset), catalog, Path(tmp))
 
 
 @router.post("/assets/{uid}/silence")

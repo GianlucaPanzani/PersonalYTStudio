@@ -1,4 +1,5 @@
 import re
+from math import ceil
 
 from studio.core import ErrorCode, StudioError
 from .runner import media_command
@@ -78,6 +79,36 @@ def audio_filter(video) -> str:
     filters.append(f"apad,atrim=duration={duration_s}")
 
     return ",".join(filters)
+
+
+def waveform(video, catalog, folder):
+    if not video.tracks or not video.duration_ms:
+        return []
+
+    path = folder / "wave.raw"
+
+    media_command(
+        catalog,
+        video.asset,
+        after=[
+            "-map", f"0:{video.tracks[0].index}",
+            "-af", audio_filter(video),
+            "-ac", "1",
+            "-ar", "8000",
+            "-f", "u8",
+            str(path)
+        ],
+        timeout=600
+    )
+
+    peaks = []
+    n = max(400, ceil(video.duration_ms * 8 / 60000))
+
+    with open(path, "rb") as stream:
+        while chunk := stream.read(n):
+            peaks.append(max(max(chunk) - 128, 128 - min(chunk)))
+
+    return {"peaks": peaks, "step": n / 8000}
 
 
 def analyze(video, catalog, threshold, minimum, margin):

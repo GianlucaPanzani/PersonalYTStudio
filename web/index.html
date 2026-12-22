@@ -22,18 +22,34 @@
   <div class="row"><h1 id="filename">Anteprima</h1><span id="resolution"></span></div>
   <div id="screen"><div id="empty">Seleziona un file dalla libreria</div></div>
   <div id="timeline" hidden>
-    <canvas id="cutTrack" height="24" aria-label="Tagli in rosso"></canvas>
+    <canvas id="cutTrack" height="40" aria-label="Volume audio e tagli in rosso"></canvas>
     <div class="row">
-      <label><input type="checkbox" id="zoomOn"> Zoom</label>
-      <input type="range" id="zoomSeconds" min="3" max="30" step="1" value="10" aria-label="Secondi visibili">
-      <output id="zoomValue">10 s</output>
       <button id="fullPreview" type="button">Anteprima completa</button>
     </div>
   </div>
-  <div id="transport" class="row"><button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi"><i data-icon="back"></i></button>
+  <div id="transport" class="row"><button id="back" class="icon" title="Indietro di 5 secondi" aria-label="Indietro di 5 secondi" type="button">
+    <svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" fill="none">
+      <path d="M9 7A12 12 0 1 0 16 4H12M16 1l-4 3 4 4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <text x="16" y="20" fill="currentColor" stroke="none" font-size="11" text-anchor="middle">-5</text>
+    </svg>
+  </button>
    <output id="time">00:00</output><span class="slash">/</span><span id="duration">00:00</span>
-   <button id="next" class="icon" title="Avanti di 5 secondi" aria-label="Avanti di 5 secondi"><i data-icon="next"></i></button>
-   <button id="boost" type="button" aria-pressed="false" title="Riattiva e amplifica l’audio solo per l’ascolto. Premi di nuovo per tornare al livello originale.">Audio +9 dB</button>
+   <button id="next" class="icon" title="Avanti di 5 secondi" aria-label="Avanti di 5 secondi" type="button">
+    <svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" fill="none">
+      <path d="M9 7A12 12 0 1 0 16 4H12M16 1l-4 3 4 4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="translate(32 0) scale(-1 1)" />
+      <text x="16" y="20" fill="currentColor" stroke="none" font-size="11" text-anchor="middle">+5</text>
+    </svg>
+  </button>
+<div id="cutControls" hidden>
+  <button id="preview" aria-pressed="false" aria-controls="timeline">Visualizza barra di taglio</button>
+  <fieldset id="zoomControls" disabled>
+    <label>
+      <input type="checkbox" id="zoomOn"> Zoom
+    </label>
+    <input type="range" id="zoomSeconds" min="3" max="30" step="1" value="10" aria-label="Secondi visibili">
+    <output id="zoomValue">10 s</output>
+  </fieldset>
+</div>
    <select id="speed" aria-label="Velocità di riproduzione" title="Velocità di riproduzione">
     <option value="0.5">0,5×</option>
     <option value="0.75">0,75×</option>
@@ -43,12 +59,11 @@
     <option value="2">2×</option>
    </select>
 </div>
-  <section id="editing" hidden>
-    <div class="row" id="editActions">
-      <button id="preview" type="button" aria-pressed="false">Visualizza barra di taglio</button>
-      <button id="findErrors">Trova errori</button>
-    </div>
-    <section id="review" hidden>
+<section id="editing" hidden>
+    <details id="errorsPanel">
+        <summary>Trova errori</summary>
+        <button id="findErrors">Analizza parlato</button>
+        <section id="review" hidden>
     <p id="reviewStatus" role="status"></p>
     <div id="proposal">
       <strong id="reason"></strong>
@@ -72,11 +87,17 @@
       </div>
     </div>
 
-    <button id="undo">Annulla ultima decisione</button>
+    <button id="undo" class="icon" title="Annulla ultima decisione (Undo)" aria-label="Annulla ultima decisione" type="button">
+    <svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" fill="none">
+      <path d="M12 7l-7 7 7 7M5 14h13a9 9 0 0 1 9 9v2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
   </section>
-  <details id="silence">
-    <summary>Rimozione silenzi</summary>
-    <form id="silenceForm">
+    </details>
+
+    <details id="silence">
+        <summary>Rimozione silenzi</summary>
+        <form id="silenceForm">
       <label>Soglia (dB) <input type="number" id="threshold" min="-80" max="-5" value="-35" step="1" required></label>
       <label>Pausa minima (s) <input type="number" id="minimum" min="0.1" max="10" value="0.6" step="0.05" required></label>
       <label>Margine (s) <input type="number" id="margin" min="0" max="2" value="0.15" step="0.01" required></label>
@@ -84,10 +105,13 @@
       <button type="button" id="clearSilence">Ripristina silenzi</button>
     </form>
     <p id="cutInfo" role="status">Analisi ed esportazione usano la prima traccia audio.</p>
-  </details>
-    <div id="exportStats"></div>
-    <fieldset id="exportSettings">
-      <legend>Esportazione MP4</legend>
+    </details>
+
+    <details id="exportPanel">
+        <summary>Esportazione</summary>
+        <div id="exportStats"></div>
+        <fieldset id="exportSettings" aria-label="Destinazione">
+
       <label for="exportFolder">Cartella nella raccolta</label>
       <input type="text" id="exportFolder" required list="exportFolders" value="Videos/Screen/silence_removed/">
       <datalist id="exportFolders">
@@ -111,7 +135,8 @@
       Esportazione in corso…
     </div>
     <p id="exportResult" role="status"></p>
-  </section>
+    </details>
+</section>
   <section class="files">
    <div class="row"><button id="up" class="icon" aria-label="Cartella superiore"><i data-icon="back"></i></button><h2 id="dir">File</h2><span id="count"></span>
     <label class="search"><i data-icon="search"></i><input id="filter" type="search" placeholder="Cerca nella cartella" aria-label="Cerca nella cartella"></label>

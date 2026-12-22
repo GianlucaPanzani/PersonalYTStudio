@@ -33,6 +33,36 @@ function skipCut(vid, cuts) {
     if (cut) vid.currentTime = Math.min(cut[1], vid.duration);
 }
 
+async function loadWave(state) {
+  if (state.wave || state.loadingWave) return;
+  state.loadingWave = true;
+  try {
+    state.wave = await api('assets/' + state.asset.id + '/waveform', { version: state.asset.version });
+  } catch (e) {
+    if (current === state && !document.getElementById('timeline').hidden) toast('Grafico audio non disponibile');
+  } finally {
+    state.loadingWave = false;
+  }
+}
+
+function drawWave(ctx, w, h, left, scale, wave) {
+  if (!wave?.peaks?.length) return;
+  const { peaks, step } = wave;
+  ctx.fillStyle = '#b9c9de';
+  for (let x = 0; x < w; x++) {
+    let startIdx = Math.floor((left + x / scale) / step);
+    let endIdx = Math.ceil((left + (x + 1) / scale) / step);
+    let maxPeak = 0;
+    for (let i = startIdx; i < endIdx; i++) {
+      if (i >= 0 && i < peaks.length) {
+        if (peaks[i] > maxPeak) maxPeak = peaks[i];
+      }
+    }
+    const barHeight = Math.sqrt(maxPeak / 128) * (h - 6);
+    ctx.fillRect(x, (h - barHeight) / 2, 1, barHeight);
+  }
+}
+
 function paintTimeline(vid, cuts, seconds) {
     const canvas = document.getElementById('cutTrack'), ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
@@ -50,6 +80,8 @@ function paintTimeline(vid, cuts, seconds) {
     ctx.fillStyle = '#444';
     ctx.fillRect(x(0), 3, vid.duration * scale, h - 6);
 
+    drawWave(ctx, w, h, left, scale, current.wave);
+
     // Tagli rossi
     ctx.fillStyle = '#ff0000';
     for (const [start, end] of cuts) {
@@ -65,9 +97,10 @@ let frame, audition;
 function setTimeline(visible) {
   $('timeline').hidden = !visible;
   $('preview').setAttribute('aria-pressed', String(visible));
-  $('preview').textContent = visible ? 'Nascondi barra di taglio' : 'Visualizza barra di taglio';
+  $('zoomControls').disabled = !visible;
   cancelAnimationFrame(frame);
   if (!visible) return;
+  loadWave(current);
   const vid = $('media'), canvas = $('cutTrack');
   function tick() {
     if (!vid?.isConnected) return;
@@ -151,6 +184,7 @@ export function setupSilence(session) {
   setTimeline(false);
   stopPreview();
   const asset = session.asset;
+  $('cutControls').hidden = asset.kind !== 'video';
   $('editing').hidden = asset.kind !== 'video';
   if ($('editing').hidden) return;
   current = session.edit ??= {asset, silences: [], approved: [], duration: (session.duration || 0)/1000};
@@ -255,11 +289,15 @@ function bindReview(state) {
     $('review').hidden = !state.items && !state.loading && !state.failure;
     $('proposal').hidden = true;
     $('undo').disabled = true;
-    if (state.items?.length) renderReview();
+    if (state.items?.length && $('errorsPanel').open) renderReview();
     else $('reviewStatus').textContent = state.failure || (state.loading
       ? 'Trascrizione e ricerca delle ripetizioni in corso…'
       : 'Nessuna ripetizione rilevata.');
   }
+  $('errorsPanel').ontoggle = () => {
+    if ($('errorsPanel').open && state.items?.length && $('proposal').hidden) showState();
+    else if (!$('errorsPanel').open && audition) stopPreview();
+  };
   showState();
   button.onclick = async () => {
     if (state.items?.length) {
@@ -355,7 +393,9 @@ async function downloadClip(asset, pick = false) {
   else toast(message);
 }
 
+
 document.addEventListener('keydown', e => {
+  if (!document.getElementById('errorsPanel').open) return;
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
   if (e.target.matches('input, textarea, select') || e.target.isContentEditable) return;
   if (['editing', 'review', 'proposal'].some(id => document.getElementById(id)?.hidden)) return;

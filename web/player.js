@@ -1,49 +1,9 @@
-import {$,node,picture,url,api,toast} from './api.js'
-let clearBoost
-let audioCtx;
-
-function setupBoost(media) {
-  let gainNode, sourceNode;
-  const btn = $('boost');
-  btn.setAttribute('aria-pressed', 'false');
-
-  const cleanup = () => {
-    btn.onclick = null;
-    sourceNode?.disconnect();
-    gainNode?.disconnect();
-  };
-
-  btn.onclick = async () => {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') await audioCtx.resume();
-
-      media.muted = false;
-      if (media.volume === 0) media.volume = 1;
-      if (!media.isConnected) return;
-
-      if (!sourceNode) {
-        gainNode = audioCtx.createGain();
-        sourceNode = audioCtx.createMediaElementSource(media);
-        sourceNode.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-      }
-
-      const isPressed = btn.getAttribute('aria-pressed') === 'true';
-      const target = isPressed ? 1 : Math.pow(10, 9 / 20);
-      gainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.02);
-      btn.setAttribute('aria-pressed', !isPressed);
-    } catch (e) { toast(e.message); }
-  };
-
-  return cleanup;
-}
-
+import {$,node,picture,url,api} from './api.js'
 export function clock(ms){
   const n=Math.floor(ms/1000),h=Math.floor(n/3600),pad=x=>String(x).padStart(2,'0')
   return (h?pad(h)+':':'')+pad(Math.floor(n/60)%60)+':'+pad(n%60)
 }
-export const now=()=>Math.floor(($('media')?.currentTime||0))*1000
+export const now=()=>Math.round(($('media')?.currentTime||0)*1000)
 export function seek(ms){
   const m=$('media')
   if(m && Number.isFinite(ms))m.currentTime=Math.max(0,ms/1000)
@@ -67,14 +27,11 @@ export function play(s){
   $('filename').textContent=title;$('filename').title=a.relative_path
   $('resolution').textContent='';$('time').textContent=$('duration').textContent='00:00'
   $('media')?.pause()
-  clearBoost?.()
-  clearBoost = null
   $('transport').hidden=!['audio','video'].includes(a.kind)
   if(a.kind==='image')return $('screen').replaceChildren(picture(url(a),title))
   const media=node(a.kind)
   media.id='media';media.controls=true;media.preload='auto';media.playsInline=true
   $('screen').replaceChildren(media)
-  clearBoost = setupBoost(media)
   media.ontimeupdate=()=>{if(media.isConnected)$('time').textContent=clock(now())}
   media.onloadedmetadata=()=>{
     if(!media.isConnected)return
