@@ -150,3 +150,65 @@ def test_prompt_progress(tmp_path, live_server):
         expect(page.locator("#result")).to_be_hidden()
         expect(page.locator("#refList img")).to_have_count(0)
         browser.close()
+
+
+@pytest.mark.skipif(not os.getenv("YT_BROWSER"), reason="Browser opzionale")
+def test_video_editor(tmp_path, live_server):
+    from playwright.sync_api import sync_playwright, expect
+    root = tmp_path / "YT"
+    folder = root / "Videos/Screen"
+    folder.mkdir(parents=True)
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=25:d=10",
+        "-f", "lavfi", "-i", "sine=duration=9", "-af", "apad=pad_dur=1",
+        "-c:v", "libx264", "-c:a", "aac", str(folder / "Prova.mp4")
+    ], check=True)
+    with socket.socket() as sock:
+        if sock.connect_ex(("127.0.0.1", 8765)) == 0:
+            pytest.skip("Porta in uso")
+
+    with live_server(root) as client, sync_playwright() as pw:
+        browser = getattr(pw, os.environ["YT_BROWSER"]).launch(executable_path=os.getenv("YT_BROWSER_BIN"))
+        page = browser.new_page(viewport={"width": 390, "height": 900})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        pending = []
+        page.route("**/restarts", pending.append)
+        page.goto(str(client.base_url))
+        expect(page.get_by_role("tab", selected=True)).to_have_text("Parlato")
+        expect(page.locator("#zoomControls")).to_be_hidden()
+        page.click("#findErrors")
+        expect(page.locator("#reviewStatus")).to_contain_text("in corso")
+
+        # La risposta del parlato arriva mentre si lavora sui silenzi.
+        page.get_by_role("tab", name="Parlato").press("ArrowRight")
+        expect(page.get_by_role("tab", selected=True)).to_have_text("Silenzi")
+        expect(page.get_by_role("tabpanel")).to_have_count(1)
+        pending.pop().fulfill(json=[{
+            "start": 1.5, "end": 2, "reason": "Ripetizione",
+            "before": "Oggi vediamo come", "after": "Oggi vediamo come montare un video."
+        }])
+        expect(page.locator("#timeline")).to_be_hidden()
+        page.keyboard.press("s")
+        page.click("#analyze")
+        expect(page.locator("#cutInfo")).to_contain_text("1 pausa")
+        page.click("#clearSilence")
+        expect(page.locator("#clearSilence")).to_be_disabled()
+
+        page.click("#speechTab")
+        expect(page.locator("#proposal")).to_be_visible()
+        expect(page.locator("#zoomControls")).to_be_visible()
+        page.keyboard.press("s")
+        expect(page.locator("#reviewStatus")).to_contain_text("Revisione completata")
+        page.click("#undo")
+        expect(page.locator("#proposal")).to_be_visible()
+        page.click("#approve")
+        page.locator("#speechTab").press("End")
+        expect(page.locator("#exportStats")).to_contain_text("1 taglio")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.fill("#exportName", "Montaggio.mp4")
+        page.click("#exportSilence")
+        expect(page.locator("#exportResult")).to_contain_text("Salvato in")
+        assert (folder / "silence_removed/Montaggio.mp4").stat().st_size > 0
+        assert not errors, errors
+        browser.close()

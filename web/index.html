@@ -22,6 +22,14 @@
   <div class="row"><h1 id="filename">Anteprima</h1><span id="resolution"></span></div>
   <div id="screen"><div id="empty">Seleziona un file dalla libreria</div></div>
   <div id="timeline" hidden>
+    <div class="row">
+      <span class="cutLegend">Tagli in rosso</span>
+      <fieldset id="zoomControls" disabled>
+        <label><input type="checkbox" id="zoomOn"> Zoom</label>
+        <input type="range" id="zoomSeconds" min="3" max="30" step="1" value="10" aria-label="Secondi visibili">
+        <output id="zoomValue" for="zoomSeconds">10 s</output>
+      </fieldset>
+    </div>
     <canvas id="cutTrack" height="40" aria-label="Volume audio e tagli in rosso"></canvas>
   </div>
   <div id="transport" class="row">
@@ -40,102 +48,106 @@
     </svg>
   </button>
    </div>
-<div id="cutControls" hidden>
-    <button type="button" id="preview" aria-pressed="false" aria-controls="timeline">
-        <i data-icon="timeline"></i>Visualizza barra di taglio
+   <div id="cutControls" hidden>
+    <button type="button" id="preview" aria-pressed="false" aria-controls="timeline" title="Mostra o nascondi la barra di taglio">
+     <i data-icon="timeline"></i>Barra di taglio
     </button>
-
-    <fieldset id="zoomControls" disabled>
-    <label>
-      <input type="checkbox" id="zoomOn"> Zoom
-    </label>
-    <input type="range" id="zoomSeconds" min="3" max="30" step="1" value="10" aria-label="Secondi visibili">
-    <output id="zoomValue">10 s</output>
-  </fieldset>
-
-    <button type="button" id="fullPreview">
-        <i data-icon="play"></i>Anteprima completa
+    <button type="button" id="fullPreview" title="Riproduci dall’inizio con i tagli applicati">
+     <i data-icon="play"></i>Anteprima
     </button>
-</div>
-</div>
-<section id="editing" hidden>
-    <details id="errorsPanel">
-        <summary>Trova errori</summary>
-        <button id="findErrors">Analizza parlato</button>
-        <section id="review" hidden>
-    <p id="reviewStatus" role="status"></p>
-    <div id="proposal">
+   </div>
+  </div>
+  <section id="editing" aria-label="Montaggio video" hidden>
+   <div role="tablist" aria-label="Strumenti di montaggio">
+    <button id="speechTab" role="tab" aria-selected="true" aria-controls="errorsPanel" title="Trova errori nel parlato">
+     <i data-icon="speech"></i>Parlato
+    </button>
+    <button id="silenceTab" role="tab" aria-selected="false" aria-controls="silence" tabindex="-1" title="Rimozione silenzi">
+     <i data-icon="wave"></i>Silenzi
+    </button>
+    <button id="exportTab" role="tab" aria-selected="false" aria-controls="exportPanel" tabindex="-1" title="Esportazione MP4">
+     <i data-icon="download"></i>Esporta
+    </button>
+   </div>
+   <section id="errorsPanel" role="tabpanel" aria-labelledby="speechTab">
+    <div id="speechIntro" class="row">
+     <div>
+      <strong>Trova ripetizioni e frasi ricominciate</strong>
+      <p>Ascolta ogni proposta e scegli cosa tagliare.</p>
+     </div>
+     <button id="findErrors" class="primary"><i data-icon="search"></i>Analizza parlato</button>
+    </div>
+    <section id="review" hidden>
+     <div class="row">
+      <p id="reviewStatus" role="status"></p>
+      <button id="undo" class="icon" title="Annulla ultima decisione" aria-label="Annulla ultima decisione">
+       <i data-icon="undo"></i>
+      </button>
+     </div>
+     <div id="proposal">
       <strong id="reason"></strong>
-      <p id="discarded"></p>
-      <p id="retained"></p>
-
-      <div class="row">
-        <button id="original">Ascolta originale</button>
-        <button id="edited">Ascolta con taglio</button>
+      <div class="comparison">
+       <button id="original" title="Ascolta originale"><i data-icon="play"></i>Originale</button>
+       <p id="discarded"></p>
+       <button id="edited" title="Ascolta con taglio"><i data-icon="play"></i>Con taglio</button>
+       <p id="retained"></p>
       </div>
-
       <details>
-        <summary>Regola taglio</summary>
+       <summary>Regola taglio</summary>
+       <div class="editFields">
         <label>Inizio (s) <input id="cutStart" type="number" step="0.01" min="0" required></label>
         <label>Fine (s) <input id="cutEnd" type="number" step="0.01" min="0" required></label>
+       </div>
       </details>
-
-      <div class="row">
-        <button id="approve">Approva e avanti (A)</button>
-        <button id="reject">Salta e avanti (S)</button>
+      <div class="editActions">
+       <button id="approve" class="primary" aria-keyshortcuts="A">Approva taglio <kbd>A</kbd></button>
+       <button id="reject" aria-keyshortcuts="S">Salta <kbd>S</kbd></button>
       </div>
-    </div>
-
-    <button id="undo" class="icon" title="Annulla ultima decisione (Undo)" aria-label="Annulla ultima decisione" type="button">
-    <svg aria-hidden="true" viewBox="0 0 32 32" stroke="currentColor" fill="none">
-      <path d="M12 7l-7 7 7 7M5 14h13a9 9 0 0 1 9 9v2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </button>
-  </section>
-    </details>
-
-    <details id="silence">
-        <summary>Rimozione silenzi</summary>
-        <form id="silenceForm">
+     </div>
+    </section>
+   </section>
+   <section id="silence" role="tabpanel" aria-labelledby="silenceTab" hidden>
+    <form id="silenceForm">
+     <div class="editFields">
       <label>Soglia (dB) <input type="number" id="threshold" min="-80" max="-5" value="-35" step="1" required></label>
       <label>Pausa minima (s) <input type="number" id="minimum" min="0.1" max="10" value="0.6" step="0.05" required></label>
       <label>Margine (s) <input type="number" id="margin" min="0" max="2" value="0.15" step="0.01" required></label>
-      <button type="submit" id="analyze">Rimuovi silenzi</button>
-      <button type="button" id="clearSilence">Ripristina silenzi</button>
+     </div>
+     <div class="editActions">
+      <button type="submit" id="analyze" class="primary">Rimuovi silenzi</button>
+      <button type="button" id="clearSilence" title="Ripristina silenzi"><i data-icon="undo"></i>Ripristina</button>
+     </div>
     </form>
-    <p id="cutInfo" role="status">Analisi ed esportazione usano la prima traccia audio.</p>
-    </details>
-
-    <details id="exportPanel">
-        <summary>Esportazione</summary>
-        <fieldset id="exportSettings" aria-label="Destinazione">
-
-      <label for="exportFolder">Cartella nella raccolta</label>
-      <input type="text" id="exportFolder" required list="exportFolders" value="Videos/Screen/silence_removed/">
-      <datalist id="exportFolders">
-        <option value="Videos/Screen/silence_removed/">
-        <option value="Videos/Screen/">
-        <option value="Videos/Face/">
-        <option value="Videos/Uploaded/">
-      </datalist>
-
-      <label for="exportName">Nome file</label>
-      <input type="text" id="exportName" required>
-
-      <div class="row">
-        <button type="button" id="exportSilence" disabled>Esporta MP4</button>
-        <button type="button" id="pickExport" hidden disabled>Salva con nome…</button>
-        <div id="exportStats"></div>
-      </div>
-    </fieldset>
-
-    <div id="exportBusy" hidden role="status">
-      <span class="spinner" aria-hidden="true"></span>
-      Esportazione in corso…
+    <p id="cutInfo" role="status"></p>
+   </section>
+   <section id="exportPanel" role="tabpanel" aria-labelledby="exportTab" hidden>
+    <div id="exportStats">
+     <span>Durata finale <b id="finalDuration"></b></span>
+     <span>MP4 stimato <b id="estimatedSize"></b></span>
+     <span id="cutSummary"></span>
     </div>
+    <fieldset id="exportSettings" aria-label="Destinazione">
+     <div class="editFields">
+      <label>Cartella nella raccolta
+       <input type="text" id="exportFolder" required list="exportFolders" value="Videos/Screen/silence_removed/">
+      </label>
+      <datalist id="exportFolders">
+       <option value="Videos/Screen/silence_removed/">
+       <option value="Videos/Screen/">
+       <option value="Videos/Face/">
+       <option value="Videos/Uploaded/">
+      </datalist>
+      <label>Nome file <input type="text" id="exportName" required></label>
+     </div>
+     <div class="editActions">
+      <button type="button" id="exportSilence" class="primary" disabled><i data-icon="download"></i>Esporta MP4</button>
+      <button type="button" id="pickExport" hidden disabled>Salva con nome…</button>
+     </div>
+    </fieldset>
+    <div id="exportBusy" hidden role="status">Esportazione in corso…</div>
     <p id="exportResult" role="status"></p>
-    </details>
-</section>
+   </section>
+  </section>
   <section class="files">
    <div class="row"><button id="up" class="icon" aria-label="Cartella superiore"><i data-icon="back"></i></button><h2 id="dir">File</h2><span id="count"></span>
     <label class="search"><i data-icon="search"></i><input id="filter" type="search" placeholder="Cerca nella cartella" aria-label="Cerca nella cartella"></label>

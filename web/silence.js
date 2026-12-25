@@ -3,6 +3,34 @@ import { $, api, toast } from './api.js';
 let revision = 0;
 let plan = null;
 
+const tabs = [...$('editing').querySelectorAll('[role="tab"]')];
+function selectTab(selected) {
+  if (selected.getAttribute('aria-selected') === 'true') return;
+  for (const tab of tabs) {
+    const active = tab === selected;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+  if (audition) stopPreview();
+  if (!$('errorsPanel').hidden && current.items?.length) renderReview();
+}
+
+tabs.forEach((tab, index) => {
+  tab.onclick = () => selectTab(tab);
+  tab.onkeydown = e => {
+    const positions = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0, End: tabs.length - 1
+    };
+    const next = tabs[positions[e.key]];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+    selectTab(next);
+  };
+});
 
 const formatSize = (b) => {
   if (b == null) return 'non disponibile';
@@ -10,11 +38,14 @@ const formatSize = (b) => {
   return `${(b / s).toLocaleString('it-IT', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${u}`;
 };
 
-const showEstimate = (r) => {
-  const t = Math.round(r.duration * 10), pad = n => String(Math.floor(n)).padStart(2, '0');
-  const d = `${pad(t / 36000)}:${pad((t / 600) % 60)}:${pad(t / 10 % 60)},${t % 10}`;
-  $('exportStats').textContent = `Durata finale ${d} · MP4 stimato ${formatSize(r.estimated_bytes)}`;
+const formatDuration = (duration) => {
+  const t = Math.round(duration * 10), pad = n => String(Math.floor(n)).padStart(2, '0');
+  return `${pad(t / 36000)}:${pad((t / 600) % 60)}:${pad(t / 10 % 60)},${t % 10}`;
 };
+
+function removedTime(seconds) {
+  return seconds.toLocaleString('it-IT', {maximumFractionDigits: 2}) + ' s rimossi';
+}
 
 function mergeCuts(ranges) {
     if (!ranges.length) return [];
@@ -175,8 +206,10 @@ async function estimateClip(state) {
 function refreshStats() {
   const {cuts, removed} = plan;
   const duration = Math.max(0, current.duration - removed);
-  showEstimate({duration, estimated_bytes: current.rate ? duration * current.rate : null});
-  $('exportStats').textContent += ' · ' + cuts.length + (cuts.length === 1 ? ' taglio · ' : ' tagli · ') + removed.toFixed(1) + ' s rimossi';
+  $('finalDuration').textContent = formatDuration(duration);
+  $('estimatedSize').textContent = formatSize(current.rate ? duration * current.rate : null);
+  const count = cuts.length === 1 ? '1 taglio' : cuts.length + ' tagli';
+  $('cutSummary').textContent = cuts.length ? count + ' · ' + removedTime(removed) : 'Nessun taglio';
 }
 
 export function setupSilence(session) {
@@ -267,13 +300,12 @@ function listen(item, mode) {
 
 function renderReview() {
   stopPreview();
-  refreshPlan();
   const i = current.decisions.length, item = current.items[i];
   $('undo').disabled = !i;
   $('proposal').hidden = !item;
-  const totalRemoved = mergeCuts(current.approved).reduce((sum, [s, e]) => sum + e - s, 0).toFixed(2);
+  const totalRemoved = mergeCuts(current.approved).reduce((sum, [s, e]) => sum + e - s, 0);
   const statusText = item ? 'Proposta ' + (i + 1) + '/' + current.items.length : 'Revisione completata';
-  $('reviewStatus').textContent = statusText + ' · Tagli approvati ' + current.approved.length + ' · ' + totalRemoved + ' s rimossi';
+  $('reviewStatus').textContent = statusText + ' · Tagli approvati ' + current.approved.length + ' · ' + removedTime(totalRemoved);
   if (!item) return;
   $('reason').textContent = item.reason;
   $('discarded').textContent = item.before;
@@ -287,24 +319,21 @@ function bindReview(state) {
   const button = $('findErrors');
   function showState() {
     button.disabled = !!state.loading;
+    $('speechIntro').hidden = !!state.items?.length;
     $('review').hidden = !state.items && !state.loading && !state.failure;
     $('proposal').hidden = true;
     $('undo').disabled = true;
-    if (state.items?.length && $('errorsPanel').open) renderReview();
-    else $('reviewStatus').textContent = state.failure || (state.loading
+    $('undo').hidden = !state.items?.length;
+    if (state.items?.length) {
+      if (!$('errorsPanel').hidden) renderReview();
+      return;
+    }
+    $('reviewStatus').textContent = state.failure || (state.loading
       ? 'Trascrizione e ricerca delle ripetizioni in corso…'
       : 'Nessuna ripetizione rilevata.');
   }
-  $('errorsPanel').ontoggle = () => {
-    if ($('errorsPanel').open && state.items?.length && $('proposal').hidden) showState();
-    else if (!$('errorsPanel').open && audition) stopPreview();
-  };
   showState();
   button.onclick = async () => {
-    if (state.items?.length) {
-      renderReview();
-      return;
-    }
     const {id, version} = state.asset;
     state.loading = true;
     state.failure = '';
@@ -339,6 +368,7 @@ function bindReview(state) {
     const { start, end } = item();
     state.approved.push([start, end]);
     state.decisions.push(true);
+    refreshPlan();
     renderReview();
   };
 
@@ -348,7 +378,10 @@ function bindReview(state) {
   };
 
   $('undo').onclick = () => {
-    if (state.decisions.pop() === true) state.approved.pop();
+    if (state.decisions.pop() === true) {
+      state.approved.pop();
+      refreshPlan();
+    }
     renderReview();
   };
 }
@@ -396,12 +429,13 @@ async function downloadClip(asset, pick = false) {
 
 
 document.addEventListener('keydown', e => {
-  if (!document.getElementById('errorsPanel').open) return;
+  if ($('errorsPanel').hidden) return;
   if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return;
   if (e.target.matches('input, textarea, select') || e.target.isContentEditable) return;
   if (['editing', 'review', 'proposal'].some(id => document.getElementById(id)?.hidden)) return;
   const k = e.key.toLowerCase();
   if (!['a', 's', ' '].includes(k)) return;
+  if (k === ' ' && e.target.matches('[role="tab"]')) return;
   e.preventDefault();
   if (k === ' ') {
     const v = document.getElementById('media');

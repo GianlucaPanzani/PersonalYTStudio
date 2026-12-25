@@ -6,6 +6,10 @@ export function node(tag,text,cls){
   return n
 }
 const shapes={
+ speech:'M21 14a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4zM8 9h8M8 13h5',
+ wave:'M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ undo:'M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3',
  timeline:'M2 12h20M6 8v8M12 3v18M18 8v8',
  link:'M14 3h7v7M21 3L10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
  disk:'M5 4h14l3 11v5H2v-5L5 4ZM2 14h20M6 17h1m3 0h1',
